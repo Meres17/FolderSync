@@ -18,7 +18,7 @@ namespace FolderSync.Infrastructure.Repositories
             try
             {
                 var text = File.ReadAllText(_path);
-                return JsonSerializer.Deserialize<AppSettings>(text) ?? new AppSettings();
+                return JsonSerializer.Deserialize(text, AppSettingsJsonContext.Default.AppSettings) ?? new AppSettings();
             }
             catch
             {
@@ -28,7 +28,7 @@ namespace FolderSync.Infrastructure.Repositories
 
         public void Save(AppSettings settings)
         {
-            var text = JsonSerializer.Serialize(settings);
+            var text = JsonSerializer.Serialize(settings, AppSettingsJsonContext.Default.AppSettings);
             File.WriteAllText(_path, text);
         }
     }

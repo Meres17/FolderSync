@@ -7,6 +7,9 @@
 
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+
+    <!-- 關閉 System.Text.Json 反射序列化，與 trimming 出版行為一致；設定檔讀寫若退回反射，JsonAppSettingsRepositoryTests 會失敗。 -->
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
   </PropertyGroup>
 
   <ItemGroup>
