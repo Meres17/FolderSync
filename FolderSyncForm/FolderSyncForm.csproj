@@ -23,4 +23,24 @@
     </None>
   </ItemGroup>
 
+  <!--
+    本工具只用 WinForms，但 self-contained 出版會帶上整個 Microsoft.WindowsDesktop.App（含 WPF 約 40MB）。
+    出版時排除 WPF 組件與其原生檔；清單取自 Microsoft.WindowsDesktop.App.Ref 的 FrameworkList.xml（Profile="WPF"）
+    加上只在 runtime pack 出現的 WPF 檔。升 .NET 版本時要重新核對，漏列只會變大，不會壞。
+  -->
+  <ItemGroup>
+    <_WpfPublishExclude Include="PresentationCore;PresentationFramework;PresentationFramework.Aero;PresentationFramework.Aero2;PresentationFramework.AeroLite;PresentationFramework.Classic;PresentationFramework.Luna;PresentationFramework.Royale;PresentationFramework-SystemCore;PresentationFramework-SystemData;PresentationFramework-SystemDrawing;PresentationFramework-SystemXml;PresentationFramework-SystemXmlLinq;PresentationUI;ReachFramework;System.Printing;System.Windows.Controls.Ribbon;System.Windows.Input.Manipulations;System.Windows.Presentation;System.Xaml;UIAutomationClient;UIAutomationClientSideProviders;UIAutomationProvider;UIAutomationTypes;WindowsBase;DirectWriteForwarder;WindowsFormsIntegration;D3DCompiler_47_cor3;PenImc_cor3;PresentationNative_cor3;wpfgfx_cor3;vcruntime140_cor3" />
+  </ItemGroup>
+
+  <Target Name="ExcludeWpfFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <PropertyGroup>
+      <_WpfPublishExcludeList>;@(_WpfPublishExclude);@(_WpfPublishExclude->'%(Identity).resources');</_WpfPublishExcludeList>
+    </PropertyGroup>
+    <ItemGroup>
+      <_WpfPublishFile Include="@(ResolvedFileToPublish)" Condition="$(_WpfPublishExcludeList.Contains(';%(Filename);'))" />
+      <ResolvedFileToPublish Remove="@(_WpfPublishFile)" />
+    </ItemGroup>
+    <Message Importance="high" Text="ExcludeWpfFromPublish: 排除 @(_WpfPublishFile->Count()) 個 WPF 檔案" />
+  </Target>
+
 </Project>
