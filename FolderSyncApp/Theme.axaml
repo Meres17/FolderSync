@@ -1,0 +1,89 @@
+﻿<!--
+  外觀的單一來源，配色沿用 WinForms 版 FormTheme：統一字型、依角色配色的扁平按鈕、一致的輸入框與表格樣式。
+  按鈕角色以 Classes 指定：primary（選擇/儲存）、success（檢視/列表）、danger（更新/還原/刪除）、neutral（設定/取消）。
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Style Selector=":is(Window)">
+    <Setter Property="FontFamily" Value="Microsoft JhengHei UI" />
+    <Setter Property="FontSize" Value="14.5" />
+    <Setter Property="Background" Value="#F2F4F7" />
+    <Setter Property="Foreground" Value="#212529" />
+  </Style>
+
+  <Style Selector="TextBox">
+    <Setter Property="Background" Value="White" />
+    <Setter Property="BorderBrush" Value="#CED4DA" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+
+  <Style Selector="ComboBox">
+    <Setter Property="Background" Value="White" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+
+  <!-- 按鈕：扁平、白字、依角色上色；滑過與按下各加深 10%、20% -->
+  <Style Selector="Button">
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+
+  <Style Selector="Button.primary"><Setter Property="Background" Value="#3D7EBB" /></Style>
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#3771A8" /></Style>
+  <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#316596" /></Style>
+
+  <Style Selector="Button.success"><Setter Property="Background" Value="#3FA796" /></Style>
+  <Style Selector="Button.success:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#399687" /></Style>
+  <Style Selector="Button.success:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#328678" /></Style>
+
+  <Style Selector="Button.danger"><Setter Property="Background" Value="#D6636B" /></Style>
+  <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#C15960" /></Style>
+  <Style Selector="Button.danger:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#AB4F56" /></Style>
+
+  <Style Selector="Button.neutral"><Setter Property="Background" Value="#748196" /></Style>
+  <Style Selector="Button.neutral:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#687487" /></Style>
+  <Style Selector="Button.neutral:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#5D6778" /></Style>
+
+  <!-- 表格：白底、只畫水平格線、隔列底色、粗體表頭 -->
+  <Style Selector="DataGrid">
+    <Setter Property="Background" Value="White" />
+    <Setter Property="GridLinesVisibility" Value="Horizontal" />
+    <Setter Property="HorizontalGridLinesBrush" Value="#E7EBF0" />
+    <Setter Property="RowBackground" Value="White" />
+    <Setter Property="RowHeight" Value="30" />
+    <Setter Property="HeadersVisibility" Value="Column" />
+    <Setter Property="IsReadOnly" Value="True" />
+    <Setter Property="CanUserResizeColumns" Value="True" />
+    <Setter Property="SelectionMode" Value="Extended" />
+  </Style>
+  <Style Selector="DataGridColumnHeader">
+    <Setter Property="Background" Value="#F4F6F9" />
+    <Setter Property="Foreground" Value="#475569" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="MinHeight" Value="38" />
+  </Style>
+  <Style Selector="DataGridRow:nth-child(2n)">
+    <Setter Property="Background" Value="#F7F9FB" />
+  </Style>
+  <!-- 選取列：淺藍底、深藍字（取代 Fluent 預設的強調色） -->
+  <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+    <Setter Property="Fill" Value="#E1EBF5" />
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="DataGridRow:selected">
+    <Setter Property="Foreground" Value="#2A5885" />
+  </Style>
+</Styles>

@@ -1,0 +1,35 @@
+﻿using Avalonia.Controls;
+
+namespace FolderSyncApp.Helpers
+{
+    /// <summary>
+    /// 對話框的統一入口；Avalonia 的對話框是非同步的，一律以 owner 視窗為父視窗顯示。
+    /// </summary>
+    public static class Dialog
+    {
+        public static Task Alert(Window owner, string text)
+        {
+            return ShowMessage(owner, text, withCancel: false);
+        }
+
+        public static Task Error(Window owner, Exception ex)
+        {
+            return Alert(owner, ex.Message);
+        }
+
+        public static Task<bool> Confirm(Window owner, string text)
+        {
+            return ShowMessage(owner, text, withCancel: true);
+        }
+
+        public static Task<bool> ConfirmList(Window owner, string text, IEnumerable<string> lines)
+        {
+            return new ConfirmListDialog(text, lines).ShowDialog<bool>(owner);
+        }
+
+        private static Task<bool> ShowMessage(Window owner, string text, bool withCancel)
+        {
+            return new MessageDialog(text, withCancel).ShowDialog<bool>(owner);
+        }
+    }
+}

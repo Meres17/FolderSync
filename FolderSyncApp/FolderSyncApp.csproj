@@ -1,0 +1,41 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <!--
+    只支援 Windows：直接引用 Avalonia.Win32＋Avalonia.Skia＋Avalonia.HarfBuzz，不用 Avalonia.Desktop（會帶進 Linux／macOS 套件）。
+    授權：Avalonia 系列、DataGrid、MicroCom 為 MIT；ANGLE 為 BSD-3；SkiaSharp／HarfBuzzSharp 為 MIT，
+    但其 THIRD-PARTY-NOTICES 列有 LGPL（libmicrohttpd）、MPL/GPL/LGPL（gif）、FTL/GPLv2（freetype），
+    以字串搜尋 Windows 版原生 dll 未見上述元件，尚待內部核准。
+  -->
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Win32" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Skia" Version="12.2.0" />
+    <PackageReference Include="Avalonia.HarfBuzz" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
+    <!-- 建置期匿名統計（會送到外部服務），整個排除，不依賴環境變數 AVALONIA_TELEMETRY_OPTOUT。 -->
+    <PackageReference Include="Avalonia.BuildServices" Version="12.0.0" ExcludeAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FolderSync.Application\FolderSync.Application.csproj" />
+    <ProjectReference Include="..\FolderSync.Infrastructure\FolderSync.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\FolderSyncForm\App_offline.htm" Link="App_offline.htm">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    </None>
+  </ItemGroup>
+
+</Project>

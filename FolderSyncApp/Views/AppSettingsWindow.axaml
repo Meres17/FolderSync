@@ -1,0 +1,28 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="FolderSyncApp.Views.AppSettingsWindow"
+        Title="設定檔調整" Width="876" Height="450" MinWidth="600" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Grid Margin="12" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,*,*,Auto" ColumnSpacing="6" RowSpacing="8">
+    <TextBlock Text="預設來源（新資料）" VerticalAlignment="Center" />
+    <TextBox x:Name="txtSource" Grid.Column="1" PlaceholderText="新檔案 的資料夾路徑" />
+    <Button x:Name="btnSource" Grid.Column="2" Classes="primary" Content="選擇來源" Width="110" Height="30" Click="BtnSource_Click" />
+
+    <TextBlock Grid.Row="1" Text="預設目標（被更新）" VerticalAlignment="Center" />
+    <TextBox x:Name="txtDest" Grid.Row="1" Grid.Column="1" PlaceholderText="被覆蓋 的資料夾路徑" />
+    <Button x:Name="btnDest" Grid.Row="1" Grid.Column="2" Classes="primary" Content="選擇目標" Width="110" Height="30" Click="BtnDest_Click" />
+
+    <TextBlock Grid.Row="2" Text="忽略資料夾路徑" VerticalAlignment="Top" Margin="0,4,0,0" />
+    <TextBox x:Name="txtIgnoreFolders" Grid.Row="2" Grid.Column="1" PlaceholderText="忽略的資料夾路徑"
+             AcceptsReturn="True" TextWrapping="NoWrap" VerticalContentAlignment="Top" />
+
+    <TextBlock Grid.Row="3" Text="忽略檔案名稱" VerticalAlignment="Top" Margin="0,4,0,0" />
+    <TextBox x:Name="txtIgnoreFiles" Grid.Row="3" Grid.Column="1" PlaceholderText="忽略的檔案名稱"
+             AcceptsReturn="True" TextWrapping="NoWrap" VerticalContentAlignment="Top" />
+    <Button x:Name="btnSave" Grid.Row="3" Grid.Column="2" Classes="primary" Content="保存" Width="110" Height="30"
+            VerticalAlignment="Bottom" Click="BtnSave_Click" />
+
+    <TextBlock Grid.Row="4" Text="站台更新延遲毫秒" VerticalAlignment="Center" />
+    <TextBox x:Name="txtSiteDelay" Grid.Row="4" Grid.Column="1" PlaceholderText="站台更新延遲毫秒" />
+  </Grid>
+</Window>

@@ -1,0 +1,54 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vo="clr-namespace:FolderSync.Domain.ValueObjects;assembly=FolderSync.Domain"
+        x:Class="FolderSyncApp.Views.MainWindow"
+        AutomationProperties.AutomationId="MainForm"
+        Title="資料夾比對" Width="740" Height="440" MinWidth="560" MinHeight="380"
+        WindowStartupLocation="CenterScreen" Closing="Window_Closing">
+  <Grid Margin="12" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,*,Auto" ColumnSpacing="6" RowSpacing="8">
+    <TextBlock Text="來源（新資料）" VerticalAlignment="Center" />
+    <TextBox x:Name="txtSource" Grid.Column="1" PlaceholderText="新檔案 的資料夾路徑" TextChanged="TxtPath_TextChanged" />
+    <Button x:Name="btnSource" Grid.Column="2" Classes="primary" Content="選擇來源" Width="110" Height="30" Click="BtnSource_Click" />
+
+    <TextBlock Grid.Row="1" Text="目標（被更新）" VerticalAlignment="Center" />
+    <TextBox x:Name="txtDest" Grid.Row="1" Grid.Column="1" PlaceholderText="被覆蓋 的資料夾路徑" TextChanged="TxtPath_TextChanged" />
+    <Button x:Name="btnDest" Grid.Row="1" Grid.Column="2" Classes="primary" Content="選擇目標" Width="110" Height="30" Click="BtnDest_Click" />
+
+    <!-- 差異清單與備份紀錄欄位不同，各用一個表格切換顯示；欄位以 compiled binding 綁定，trimming 不會裁掉屬性 -->
+    <Panel Grid.Row="2" Grid.ColumnSpan="2">
+      <DataGrid x:Name="gvDiff" x:DataType="vo:FileStatus" IsVisible="False">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="狀態" Binding="{Binding 狀態}" Width="*" MinWidth="90" />
+          <DataGridTextColumn Header="檔名" Binding="{Binding 檔名}" Width="*" MinWidth="110" />
+          <DataGridTextColumn Header="相對路徑" Binding="{Binding 相對路徑}" Width="2*" MinWidth="160" />
+          <DataGridTextColumn Header="來源時間" Binding="{Binding 來源時間}" Width="*" MinWidth="180" />
+          <DataGridTextColumn Header="來源路徑" Binding="{Binding 來源路徑}" Width="2*" MinWidth="220" />
+          <DataGridTextColumn Header="目標時間" Binding="{Binding 目標時間}" Width="*" MinWidth="180" />
+          <DataGridTextColumn Header="目標路徑" Binding="{Binding 目標路徑}" Width="2*" MinWidth="220" />
+        </DataGrid.Columns>
+      </DataGrid>
+      <DataGrid x:Name="gvBackup" x:DataType="vo:BackupFolder" IsVisible="False">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="備份名稱" Binding="{Binding 備份名稱}" Width="*" MinWidth="160" />
+          <DataGridTextColumn Header="完整路徑" Binding="{Binding 完整路徑}" Width="2*" MinWidth="300" />
+        </DataGrid.Columns>
+      </DataGrid>
+    </Panel>
+
+    <DockPanel Grid.Row="2" Grid.Column="2">
+      <StackPanel DockPanel.Dock="Top" Spacing="4">
+        <Button x:Name="btnOpenSettings" Classes="neutral" Content="設定檔" Width="110" Height="30" Click="BtnOpenSettings_Click" />
+        <ComboBox x:Name="cbType" Width="110" />
+        <Button x:Name="btnCompare" Classes="success" Content="預覽差異" Width="110" Height="30" Click="BtnCompare_Click" />
+        <Button x:Name="btnOverwrite" Classes="danger" Content="更新" Width="110" Height="30" Click="BtnOverwrite_Click" />
+      </StackPanel>
+      <StackPanel DockPanel.Dock="Bottom" Spacing="4" VerticalAlignment="Bottom">
+        <Button x:Name="btnBackupList" Classes="success" Content="備份紀錄" Width="110" Height="30" Click="BtnBackupList_Click" />
+        <Button x:Name="btnRestore" Classes="danger" Content="還原備份" Width="110" Height="30" Click="BtnRestore_Click" />
+        <Button x:Name="btnDeleteBackup" Classes="danger" Content="刪除備份" Width="110" Height="30" Click="BtnDeleteBackup_Click" />
+      </StackPanel>
+    </DockPanel>
+
+    <TextBlock x:Name="lblStatus" Grid.Row="3" Grid.ColumnSpan="3" />
+  </Grid>
+</Window>

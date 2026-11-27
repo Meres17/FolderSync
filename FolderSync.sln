@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FolderSync.Infrastructure",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FolderSync.Tests", "FolderSync.Tests\FolderSync.Tests.csproj", "{ADA617D6-5D01-4B65-9C2A-426689097CB5}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FolderSyncApp", "FolderSyncApp\FolderSyncApp.csproj", "{E26A7DC5-B7A9-40CB-A698-D7FE985845AD}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -83,6 +85,18 @@ Global
 		{ADA617D6-5D01-4B65-9C2A-426689097CB5}.Release|x64.Build.0 = Release|Any CPU
 		{ADA617D6-5D01-4B65-9C2A-426689097CB5}.Release|x86.ActiveCfg = Release|Any CPU
 		{ADA617D6-5D01-4B65-9C2A-426689097CB5}.Release|x86.Build.0 = Release|Any CPU
+		{E26A7DC5-B7A9-40CB-A698-D7FE985845AD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E26A7DC5-B7A9-40CB-A698-D7FE985845AD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E26A7DC5-B7A9-40CB-A698-D7FE985845AD}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{E26A7DC5-B7A9-40CB-A698-D7FE985845AD}.Debug|x64.Build.0 = Debug|Any CPU
+		{E26A7DC5-B7A9-40CB-A698-D7FE985845AD}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{E26A7DC5-B7A9-40CB-A698-D7FE985845AD}.Debug|x86.Build.0 = Debug|Any CPU
+		{E26A7DC5-B7A9-40CB-A698-D7FE985845AD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E26A7DC5-B7A9-40CB-A698-D7FE985845AD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E26A7DC5-B7A9-40CB-A698-D7FE985845AD}.Release|x64.ActiveCfg = Release|Any CPU
+		{E26A7DC5-B7A9-40CB-A698-D7FE985845AD}.Release|x64.Build.0 = Release|Any CPU
+		{E26A7DC5-B7A9-40CB-A698-D7FE985845AD}.Release|x86.ActiveCfg = Release|Any CPU
+		{E26A7DC5-B7A9-40CB-A698-D7FE985845AD}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

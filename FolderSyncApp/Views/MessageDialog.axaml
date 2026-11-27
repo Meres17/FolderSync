@@ -1,0 +1,13 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="FolderSyncApp.Views.MessageDialog"
+        Title="訊息" Width="340" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <StackPanel Margin="14" Spacing="12">
+    <TextBlock x:Name="lblMessage" TextWrapping="Wrap" MinHeight="40" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
+      <Button x:Name="btnOK" Classes="primary" Content="確定" Width="107" Height="30" IsDefault="True" Click="BtnOK_Click" />
+      <Button x:Name="btnCancel" Classes="neutral" Content="取消" Width="107" Height="30" IsCancel="True" Click="BtnCancel_Click" />
+    </StackPanel>
+  </StackPanel>
+</Window>
