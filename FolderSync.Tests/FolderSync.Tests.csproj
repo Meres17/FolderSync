@@ -25,6 +25,7 @@
     <ProjectReference Include="..\FolderSync.Application\FolderSync.Application.csproj" />
     <ProjectReference Include="..\FolderSync.Infrastructure\FolderSync.Infrastructure.csproj" />
     <ProjectReference Include="..\FolderSyncCli\FolderSyncCli.csproj" />
+    <ProjectReference Include="..\FolderSyncApp\FolderSyncApp.csproj" />
   </ItemGroup>
 
   <ItemGroup>
