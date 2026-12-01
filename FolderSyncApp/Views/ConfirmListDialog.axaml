@@ -1,5 +1,6 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:h="using:FolderSyncApp.Helpers"
         x:Class="FolderSyncApp.Views.ConfirmListDialog"
         Title="確認" Width="700" Height="464" MinWidth="480" MinHeight="320"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
@@ -9,7 +10,18 @@
       <Button x:Name="btnConfirmOverwrite" Classes="danger" Content="確定更新" Width="107" Height="34" Click="BtnConfirm_Click" />
       <Button x:Name="btnCancel" Classes="neutral" Content="取消" Width="107" Height="34" IsCancel="True" Click="BtnCancel_Click" />
     </StackPanel>
-    <TextBox x:Name="txtList" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
-             ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+    <!-- 每行的標籤依處理方式上色；清單可能很長，用 ListBox 虛擬化捲動 -->
+    <ListBox x:Name="lstLines" BorderBrush="#D0D7DE" BorderThickness="1"
+             ScrollViewer.HorizontalScrollBarVisibility="Auto">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="h:ConfirmLine">
+          <TextBlock>
+            <Run Text="{Binding Tag}" Foreground="{Binding TagBrush}" FontWeight="Bold" />
+            <Run Text=" " />
+            <Run Text="{Binding Text}" />
+          </TextBlock>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
   </DockPanel>
 </Window>

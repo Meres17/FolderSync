@@ -1,0 +1,74 @@
+﻿using Avalonia.Controls.Documents;
+using Avalonia.Media;
+
+namespace FolderSyncApp.Helpers
+{
+    /// <summary>
+    /// 確認清單的一行：前綴標籤（上色）＋相對路徑。
+    /// </summary>
+    public sealed record ConfirmLine(string Tag, IBrush TagBrush, string Text);
+
+    /// <summary>
+    /// 把比對結果轉成畫面文字：狀態列摘要、更新確認視窗的說明與略過清單。
+    /// </summary>
+    public static class PlanText
+    {
+        private static readonly IBrush Danger = new SolidColorBrush(Color.Parse("#C92A2A"));
+        private static readonly IBrush Warning = new SolidColorBrush(Color.Parse("#D9480F"));
+        private static readonly IBrush Info = new SolidColorBrush(Color.Parse("#1971C2"));
+        private static readonly IBrush Muted = new SolidColorBrush(Color.Parse("#868E96"));
+
+        public static string Summary(UpdatePlan plan)
+        {
+            var changes = plan.變更;
+            var counts = changes.Count == 0
+                ? "沒有需要更新的檔案"
+                : $"新增 {Count(changes, CompareState.新增檔案)}、刪除 {Count(changes, CompareState.刪除檔案)}、內容不同 {Count(changes, CompareState.內容不同)}";
+            return $"比對完成：{counts}，符合忽略規則略過 {plan.略過.Count}";
+        }
+
+        public static IReadOnlyList<Inline> ConfirmMessage(UpdatePlan plan, SyncMode mode, AppSettings settings)
+        {
+            var skipped = plan.略過.Count;
+            return new List<Inline>
+            {
+                new Run("確定要執行"),
+                new Run(mode.ToString()) { FontWeight = FontWeight.Bold },
+                new Run("更新嗎？共 "),
+                new Run(plan.變更.Count.ToString()) { FontWeight = FontWeight.Bold, Foreground = Danger },
+                new Run(" 個檔案要更新。"),
+                new LineBreak(),
+                skipped == 0
+                    ? new Run("沒有符合忽略規則而略過的檔案。")
+                    : new Run($"以下 {skipped} 個檔案符合忽略規則，更新時一律略過（不覆蓋、不刪除、不複製）：") { Foreground = Warning, FontWeight = FontWeight.Bold },
+                new LineBreak(),
+                new Run($"忽略檔名：{string.Join("、", settings.IgnoreFiles)}") { Foreground = Muted },
+                new LineBreak(),
+                new Run($"忽略資料夾：{string.Join("、", settings.IgnoreFolders)}") { Foreground = Muted },
+            };
+        }
+
+        public static IReadOnlyList<ConfirmLine> SkipLines(UpdatePlan plan)
+        {
+            return plan.略過.Select(SkipLine).ToList();
+        }
+
+        // 顯示略過後實際的處理結果，避免比對狀態（如「刪除檔案」）被誤讀成將執行的動作。
+        // 不覆蓋＝兩邊設定檔不同卻不會更新，最需要注意，用警示色。
+        private static ConfirmLine SkipLine(FileStatus file)
+        {
+            return file.狀態 switch
+            {
+                CompareState.內容不同 => new ConfirmLine("[不覆蓋｜兩邊不同]", Warning, file.相對路徑),
+                CompareState.新增檔案 => new ConfirmLine("[不複製｜來源才有]", Info, file.相對路徑),
+                CompareState.刪除檔案 => new ConfirmLine("[不刪除｜目標才有]", Muted, file.相對路徑),
+                _ => new ConfirmLine($"[{file.狀態}]", Muted, file.相對路徑),
+            };
+        }
+
+        private static int Count(IReadOnlyList<FileStatus> changes, CompareState state)
+        {
+            return changes.Count(x => x.狀態 == state);
+        }
+    }
+}

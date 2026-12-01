@@ -1,10 +1,11 @@
 ﻿using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Interactivity;
 
 namespace FolderSyncApp.Views
 {
     /// <summary>
-    /// 帶可捲動清單的確認視窗，用於清單可能很長的最終確認。
+    /// 帶可捲動清單的確認視窗，用於清單可能很長的最終確認；說明與清單標籤可局部上色。
     /// </summary>
     public partial class ConfirmListDialog : Window
     {
@@ -16,11 +17,13 @@ namespace FolderSyncApp.Views
             InitializeComponent();
         }
 
-        public ConfirmListDialog(string message, IEnumerable<string> lines)
+        public ConfirmListDialog(IEnumerable<Inline> message, IReadOnlyList<ConfirmLine> lines)
         {
             InitializeComponent();
-            lblMessage.Text = message;
-            txtList.Text = string.Join(Environment.NewLine, lines);
+            lblMessage.Inlines = new InlineCollection();
+            lblMessage.Inlines.AddRange(message);
+            lstLines.ItemsSource = lines;
+            lstLines.IsVisible = lines.Count > 0;
         }
 
         private void BtnConfirm_Click(object? sender, RoutedEventArgs e)

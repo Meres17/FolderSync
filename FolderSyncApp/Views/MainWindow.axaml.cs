@@ -94,7 +94,7 @@ namespace FolderSyncApp.Views
                 // Progress 在 UI 執行緒建立，回報會自動切回 UI 執行緒更新狀態列。
                 var progress = StatusProgress();
                 var plan = await Task.Run(() => _service.PrepareUpdate(source, dest, progress));
-                ShowStatus("");
+                ShowStatus(PlanText.Summary(plan));
                 if (await ConfirmOverwriteAsync(plan, mode) == false)
                     return;
 
@@ -127,31 +127,7 @@ namespace FolderSyncApp.Views
         // 更新前列出「有差異但符合忽略規則」的檔案，讓使用者做最終確認。
         private Task<bool> ConfirmOverwriteAsync(UpdatePlan plan, SyncMode mode)
         {
-            var skipped = plan.略過;
-            var title = $"確定要執行{mode}更新嗎？共 {plan.變更.Count} 個檔案要更新。";
-            var message = skipped.Count == 0
-                ? $"{title}\n沒有符合忽略規則而略過的檔案。"
-                : $"{title}\n以下 {skipped.Count} 個檔案符合忽略規則，更新時一律略過（不覆蓋、不刪除、不複製）：";
-            var lines = skipped.Select(x => $"[{SkipAction(x.狀態)}] {x.相對路徑}");
-            return Dialog.ConfirmList(this, $"{message}\n{IgnoreRulesText()}", lines);
-        }
-
-        private string IgnoreRulesText()
-        {
-            var settings = _settings.Current;
-            return $"忽略檔名：{string.Join("、", settings.IgnoreFiles)}\n忽略資料夾：{string.Join("、", settings.IgnoreFolders)}";
-        }
-
-        // 顯示略過後實際的處理結果，避免比對狀態（如「刪除檔案」）被誤讀成將執行的動作。
-        private static string SkipAction(CompareState state)
-        {
-            return state switch
-            {
-                CompareState.新增檔案 => "不複製｜來源才有",
-                CompareState.刪除檔案 => "不刪除｜目標才有",
-                CompareState.內容不同 => "不覆蓋｜兩邊不同",
-                _ => state.ToString(),
-            };
+            return Dialog.ConfirmList(this, PlanText.ConfirmMessage(plan, mode, _settings.Current), PlanText.SkipLines(plan));
         }
 
         private async void BtnRestore_Click(object? sender, RoutedEventArgs e)
@@ -242,15 +218,14 @@ namespace FolderSyncApp.Views
             var progress = StatusProgress();
             try
             {
-                ShowList(gvDiff, await Task.Run(() => _service.GetDiffFiles(source, dest, progress)));
+                var plan = await Task.Run(() => _service.ScanPlan(source, dest, progress));
+                ShowList(gvDiff, plan.變更.ToList());
+                ShowStatus(PlanText.Summary(plan));
             }
             catch (Exception ex)
             {
-                await Dialog.Error(this, ex);
-            }
-            finally
-            {
                 ShowStatus("");
+                await Dialog.Error(this, ex);
             }
         }
 

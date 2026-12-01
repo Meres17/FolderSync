@@ -1,4 +1,5 @@
 ﻿using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 
 namespace FolderSyncApp.Helpers
 {
@@ -22,9 +23,9 @@ namespace FolderSyncApp.Helpers
             return ShowMessage(owner, text, withCancel: true);
         }
 
-        public static Task<bool> ConfirmList(Window owner, string text, IEnumerable<string> lines)
+        public static Task<bool> ConfirmList(Window owner, IEnumerable<Inline> message, IReadOnlyList<ConfirmLine> lines)
         {
-            return new ConfirmListDialog(text, lines).ShowDialog<bool>(owner);
+            return new ConfirmListDialog(message, lines).ShowDialog<bool>(owner);
         }
 
         private static Task<bool> ShowMessage(Window owner, string text, bool withCancel)

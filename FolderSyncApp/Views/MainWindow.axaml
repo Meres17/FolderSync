@@ -16,15 +16,23 @@
 
     <!-- 差異清單與備份紀錄欄位不同，各用一個表格切換顯示；欄位以 compiled binding 綁定，trimming 不會裁掉屬性 -->
     <Panel Grid.Row="2" Grid.ColumnSpan="2">
+      <!-- 完整路徑＝上方資料夾＋相對路徑，不另佔欄位，滑鼠停在列上時以提示顯示；時間只供參考（判斷看內容），放最後 -->
       <DataGrid x:Name="gvDiff" x:DataType="vo:FileStatus" IsVisible="False">
+        <DataGrid.Styles>
+          <Style Selector="DataGridRow" x:DataType="vo:FileStatus">
+            <Setter Property="ToolTip.Tip">
+              <MultiBinding StringFormat="來源：{0}&#10;目標：{1}">
+                <Binding Path="來源路徑" TargetNullValue="（無）" />
+                <Binding Path="目標路徑" TargetNullValue="（無）" />
+              </MultiBinding>
+            </Setter>
+          </Style>
+        </DataGrid.Styles>
         <DataGrid.Columns>
-          <DataGridTextColumn Header="狀態" Binding="{Binding 狀態}" Width="*" MinWidth="90" />
-          <DataGridTextColumn Header="檔名" Binding="{Binding 檔名}" Width="*" MinWidth="110" />
-          <DataGridTextColumn Header="相對路徑" Binding="{Binding 相對路徑}" Width="2*" MinWidth="160" />
-          <DataGridTextColumn Header="來源時間" Binding="{Binding 來源時間}" Width="*" MinWidth="180" />
-          <DataGridTextColumn Header="來源路徑" Binding="{Binding 來源路徑}" Width="2*" MinWidth="220" />
-          <DataGridTextColumn Header="目標時間" Binding="{Binding 目標時間}" Width="*" MinWidth="180" />
-          <DataGridTextColumn Header="目標路徑" Binding="{Binding 目標路徑}" Width="2*" MinWidth="220" />
+          <DataGridTextColumn Header="狀態" Binding="{Binding 狀態}" Width="90" />
+          <DataGridTextColumn Header="相對路徑" Binding="{Binding 相對路徑}" Width="*" MinWidth="200" />
+          <DataGridTextColumn Header="來源時間" Binding="{Binding 來源時間, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" Width="125" />
+          <DataGridTextColumn Header="目標時間" Binding="{Binding 目標時間, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" Width="125" />
         </DataGrid.Columns>
       </DataGrid>
       <DataGrid x:Name="gvBackup" x:DataType="vo:BackupFolder" IsVisible="False">
