@@ -21,14 +21,13 @@ namespace FolderSync.Tests.Infrastructure
             var root = AppContext.BaseDirectory;
 
             // act
-            var result = new[] { AppPaths.SettingsFile, AppPaths.LogFile, AppPaths.EnvironmentFile, AppPaths.OfflinePageTemplate, AppPaths.BackupRoot };
+            var result = new[] { AppPaths.SettingsFile, AppPaths.LogFile, AppPaths.OfflinePageTemplate, AppPaths.BackupRoot };
 
             // assert：已安裝電腦上的既有設定、log、備份都在這些位置，改名會讀不到舊資料
             Assert.Equal(new[]
             {
                 Path.Combine(root, "appsettings.json"),
                 Path.Combine(root, "logs", "foldersync.log"),
-                Path.Combine(root, "environment.txt"),
                 Path.Combine(root, "App_offline.htm"),
                 Path.Combine(root, "Backup"),
             }, result);

@@ -12,8 +12,6 @@
 
         public static string LogFile => Path.Combine(BaseDirectory, "logs", "foldersync.log");
 
-        public static string EnvironmentFile => Path.Combine(BaseDirectory, "environment.txt");
-
         /// <summary>站台模式要複製到目標的離線頁範本。</summary>
         public static string OfflinePageTemplate => Path.Combine(BaseDirectory, "App_offline.htm");
 

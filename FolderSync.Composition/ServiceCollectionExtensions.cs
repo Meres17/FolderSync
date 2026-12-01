@@ -5,7 +5,6 @@ using FolderSync.Domain.Repositories;
 using FolderSync.Domain.Services;
 using FolderSync.Domain.Sites;
 using FolderSync.Domain.Synchronization;
-using FolderSync.Infrastructure.Diagnostics;
 using FolderSync.Infrastructure.Logging;
 using FolderSync.Infrastructure.Repositories;
 using FolderSync.Infrastructure.Scanning;
@@ -35,7 +34,6 @@ namespace FolderSync.Composition
             services.AddSingleton(TimeProvider.System);
             services.AddSingleton<IAppSettingsRepository>(_ => new JsonAppSettingsRepository(configPath));
             services.AddSingleton<IAuditLog>(sp => new FileAuditLog(clock: sp.GetRequiredService<TimeProvider>()));
-            services.AddSingleton(sp => new EnvironmentReport(sp.GetRequiredService<TimeProvider>()));
             services.AddSingleton<IDirectoryProbe, FileSystemDirectoryProbe>();
             services.AddSingleton<IFolderScanner, FolderScanner>();
             services.AddSingleton<IFileHasher, Sha256FileHasher>();

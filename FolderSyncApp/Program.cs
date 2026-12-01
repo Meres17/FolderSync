@@ -10,7 +10,6 @@ namespace FolderSyncApp
         public static void Main(string[] args)
         {
             using var provider = new ServiceCollection().AddFolderSync().BuildServiceProvider();
-            provider.GetRequiredService<EnvironmentReport>().Write();
             AppBuilder.Configure(() => new App(provider))
                 .UseWin32()
                 .UseSkia()
