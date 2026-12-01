@@ -63,6 +63,37 @@ namespace FolderSync.Tests.App
             Assert.Equal(3, result.Select(x => x.TagBrush).Distinct().Count());
         }
 
+        [Fact]
+        public void ChangeLines_依狀態對應將執行的動作()
+        {
+            // arrange
+            var plan = CreatePlan(
+                new[] { Added("b.txt"), Deleted("c.txt"), Changed("a.txt") },
+                Array.Empty<FileStatus>());
+
+            // act
+            var result = PlanText.ChangeLines(plan);
+
+            // assert
+            Assert.Equal(new[] { "[新增]", "[刪除]", "[覆蓋]" }, result.Select(x => x.Tag));
+            Assert.Equal(new[] { "b.txt", "c.txt", "a.txt" }, result.Select(x => x.Text));
+        }
+
+        [Fact]
+        public void ChangeLines_三種動作_各用不同顏色()
+        {
+            // arrange
+            var plan = CreatePlan(
+                new[] { Added("b.txt"), Deleted("c.txt"), Changed("a.txt") },
+                Array.Empty<FileStatus>());
+
+            // act
+            var result = PlanText.ChangeLines(plan);
+
+            // assert
+            Assert.Equal(3, result.Select(x => x.TagBrush).Distinct().Count());
+        }
+
         private static UpdatePlan CreatePlan(FileStatus[] changes, FileStatus[] skipped)
         {
             return new UpdatePlan("src", "dst", changes, skipped);
