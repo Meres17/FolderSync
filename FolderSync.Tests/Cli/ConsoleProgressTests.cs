@@ -108,9 +108,168 @@ namespace FolderSync.Tests.Cli
             Assert.Equal(new[] { "掃描中…", "站台離線，等待 5 秒" }, Lines(output));
         }
 
+        [Fact]
+        public void CheckIdle_未滿30秒無回報_不輸出()
+        {
+            // arrange
+            var output = new StringWriter();
+            var clock = new FakeClock();
+            using var sut = new ConsoleProgress(output, clock);
+            sut.Report(new SyncProgress("更新", 0, 10));
+            clock.Advance(TimeSpan.FromSeconds(29));
+
+            // act
+            sut.CheckIdle();
+
+            // assert
+            Assert.Equal(new[] { "更新 0/10（0%）" }, Lines(output));
+        }
+
+        [Fact]
+        public void CheckIdle_滿30秒無回報_輸出最後進度與無進度秒數()
+        {
+            // arrange
+            var output = new StringWriter();
+            var clock = new FakeClock();
+            using var sut = new ConsoleProgress(output, clock);
+            sut.Report(new SyncProgress("更新", 4, 10));
+            clock.Advance(TimeSpan.FromSeconds(30));
+
+            // act
+            sut.CheckIdle();
+
+            // assert
+            Assert.Equal("仍在處理：更新 4/10，已 30 秒無進度", Lines(output).Last());
+        }
+
+        [Fact]
+        public void CheckIdle_尚未有任何回報_顯示準備中()
+        {
+            // arrange
+            var output = new StringWriter();
+            var clock = new FakeClock();
+            using var sut = new ConsoleProgress(output, clock);
+            clock.Advance(TimeSpan.FromSeconds(30));
+
+            // act
+            sut.CheckIdle();
+
+            // assert
+            Assert.Equal(new[] { "仍在處理：準備中，已 30 秒無進度" }, Lines(output));
+        }
+
+        [Fact]
+        public void CheckIdle_提示後未再滿30秒_不重複輸出()
+        {
+            // arrange
+            var output = new StringWriter();
+            var clock = new FakeClock();
+            using var sut = new ConsoleProgress(output, clock);
+            clock.Advance(TimeSpan.FromSeconds(30));
+            sut.CheckIdle();
+            clock.Advance(TimeSpan.FromSeconds(29));
+
+            // act
+            sut.CheckIdle();
+
+            // assert
+            Assert.Single(Lines(output));
+        }
+
+        [Fact]
+        public void CheckIdle_提示後再滿30秒_再輸出一次且秒數累計()
+        {
+            // arrange
+            var output = new StringWriter();
+            var clock = new FakeClock();
+            using var sut = new ConsoleProgress(output, clock);
+            clock.Advance(TimeSpan.FromSeconds(30));
+            sut.CheckIdle();
+            clock.Advance(TimeSpan.FromSeconds(30));
+
+            // act
+            sut.CheckIdle();
+
+            // assert
+            Assert.Equal("仍在處理：準備中，已 60 秒無進度", Lines(output).Last());
+        }
+
+        [Fact]
+        public void CheckIdle_期間有新回報_重新計時()
+        {
+            // arrange
+            var output = new StringWriter();
+            var clock = new FakeClock();
+            using var sut = new ConsoleProgress(output, clock);
+            clock.Advance(TimeSpan.FromSeconds(20));
+            sut.Report(new SyncProgress("更新", 1, 1000));
+            clock.Advance(TimeSpan.FromSeconds(20));
+
+            // act
+            sut.CheckIdle();
+
+            // assert
+            Assert.Equal(new[] { "更新 1/1000（0%）" }, Lines(output));
+        }
+
+        [Fact]
+        public void CheckIdle_已Dispose_不輸出()
+        {
+            // arrange
+            var output = new StringWriter();
+            var clock = new FakeClock();
+            var sut = new ConsoleProgress(output, clock);
+            sut.Dispose();
+            clock.Advance(TimeSpan.FromSeconds(30));
+
+            // act
+            sut.CheckIdle();
+
+            // assert
+            Assert.Empty(Lines(output));
+        }
+
         private static string[] Lines(StringWriter output)
         {
             return output.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+        }
+
+        // 手動推進的時鐘；計時器不會自己觸發，改由測試直接呼叫 CheckIdle。
+        private sealed class FakeClock : TimeProvider
+        {
+            private DateTimeOffset _now = new(2026, 12, 1, 9, 0, 0, TimeSpan.Zero);
+
+            public void Advance(TimeSpan span)
+            {
+                _now += span;
+            }
+
+            public override DateTimeOffset GetUtcNow()
+            {
+                return _now;
+            }
+
+            public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+            {
+                return new IdleTimer();
+            }
+        }
+
+        private sealed class IdleTimer : ITimer
+        {
+            public bool Change(TimeSpan dueTime, TimeSpan period)
+            {
+                return true;
+            }
+
+            public void Dispose()
+            {
+            }
+
+            public ValueTask DisposeAsync()
+            {
+                return ValueTask.CompletedTask;
+            }
         }
     }
 }
