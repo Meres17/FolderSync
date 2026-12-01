@@ -1,6 +1,8 @@
 ﻿FolderSync - Third-Party Notices
 
-FolderSyncApp.exe includes the following third-party components:
+FolderSyncApp.exe (GUI) includes all of the third-party components below.
+FolderSyncCli.exe (command line) includes only the .NET Runtime and
+Microsoft.Extensions.DependencyInjection(.Abstractions) entries.
 
   Component                                              Version      License
   -----------------------------------------------------  -----------  ------------
