@@ -56,7 +56,7 @@ CI 只要判斷 exit code 是否為 0 即可。
 
 ```json
 {
-  "IgnoreFiles": ["appsettings*.json", "web.config", "App_offline.htm", "*.pdb"],
+  "IgnoreFiles": ["appsettings*.json", "web.config", "*App_offline.htm", "*.pdb"],
   "IgnoreFolders": ["logs"],
   "SiteDelay": 5000,
   "RetentionCount": 10
