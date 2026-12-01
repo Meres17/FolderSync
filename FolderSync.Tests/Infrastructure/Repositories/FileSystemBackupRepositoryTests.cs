@@ -86,7 +86,7 @@ namespace FolderSync.Tests.Infrastructure.Repositories
         {
             var repo = Substitute.For<IAppSettingsRepository>();
             repo.Load().Returns(new AppSettings { RetentionCount = retention });
-            return new FileSystemBackupRepository(new FolderScanner(), new AppSettingsProvider(repo), TimeProvider.System, _root);
+            return new FileSystemBackupRepository(new FolderScanner(), new AppSettingsProvider(repo), TimeProvider.System, Path.Combine(_root, "Backup"));
         }
 
         public void Dispose()

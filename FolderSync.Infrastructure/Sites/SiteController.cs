@@ -8,7 +8,7 @@ namespace FolderSync.Infrastructure.Sites
         {
             EnsureSiteExists(siteDir);
 
-            var source = Path.Combine(AppContext.BaseDirectory, OfflineFileName);
+            var source = AppPaths.OfflinePageTemplate;
             if (FileMissing(source))
             {
                 throw new FileNotFoundException("找不到App_offline.htm，請將檔案放置本執行檔旁邊");

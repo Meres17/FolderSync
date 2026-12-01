@@ -9,7 +9,6 @@ namespace FolderSync.Infrastructure.Diagnostics
     /// </summary>
     public class EnvironmentReport
     {
-        private const string FileName = "environment.txt";
         private static readonly string[] Frameworks = { "Microsoft.NETCore.App", "Microsoft.AspNetCore.App", "Microsoft.WindowsDesktop.App" };
         private readonly string _path;
         private readonly TimeProvider _clock;
@@ -17,7 +16,7 @@ namespace FolderSync.Infrastructure.Diagnostics
         public EnvironmentReport(TimeProvider clock, string? path = null)
         {
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
-            _path = path ?? Path.Combine(AppContext.BaseDirectory, FileName);
+            _path = path ?? AppPaths.EnvironmentFile;
         }
 
         public void Write()
