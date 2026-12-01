@@ -32,7 +32,7 @@
                 lock (Gate)
                 {
                     var dir = Path.GetDirectoryName(_path);
-                    if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                    if (string.IsNullOrEmpty(dir) == false)
                     {
                         Directory.CreateDirectory(dir);
                     }

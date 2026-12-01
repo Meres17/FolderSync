@@ -38,7 +38,7 @@
 
         private static void EnsureDirectory(string? dir)
         {
-            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+            if (string.IsNullOrEmpty(dir) == false)
             {
                 Directory.CreateDirectory(dir);
             }

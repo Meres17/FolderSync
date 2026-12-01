@@ -84,10 +84,7 @@ namespace FolderSync.Infrastructure.Repositories
             var sourceName = Path.GetFileName(sourceDir);
             var destName = Path.GetFileName(destDir);
             var result = Path.Combine(_backupRoot, $"{sourceName}_{destName}");
-            if (!Directory.Exists(result))
-            {
-                Directory.CreateDirectory(result);
-            }
+            Directory.CreateDirectory(result);
             return result;
         }
     }
