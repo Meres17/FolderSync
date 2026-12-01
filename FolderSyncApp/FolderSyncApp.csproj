@@ -27,8 +27,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="FolderSync.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\FolderSync.Application\FolderSync.Application.csproj" />
     <ProjectReference Include="..\FolderSync.Infrastructure\FolderSync.Infrastructure.csproj" />
+    <ProjectReference Include="..\FolderSync.Composition\FolderSync.Composition.csproj" />
   </ItemGroup>
 
   <ItemGroup>
