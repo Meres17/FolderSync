@@ -1,7 +1,7 @@
 ﻿
 using NSubstitute;
 
-namespace FolderSync.Tests.Infrastructure.Synchronizers
+namespace FolderSync.Tests.Domain.Synchronization
 {
     public class SiteFolderSynchronizerTests
     {

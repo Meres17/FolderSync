@@ -1,4 +1,4 @@
-namespace FolderSync.Infrastructure.Synchronizers
+namespace FolderSync.Domain.Synchronization
 {
     internal class SiteFolderSynchronizer : IFolderSynchronizer
     {

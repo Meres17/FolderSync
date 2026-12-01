@@ -1,4 +1,4 @@
-﻿namespace FolderSync.Infrastructure.Synchronizers
+﻿namespace FolderSync.Domain.Synchronization
 {
     public class FolderSynchronizerFactory : IFolderSynchronizerFactory
     {

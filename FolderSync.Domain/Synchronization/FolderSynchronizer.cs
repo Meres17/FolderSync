@@ -1,4 +1,4 @@
-﻿namespace FolderSync.Infrastructure.Synchronizers
+﻿namespace FolderSync.Domain.Synchronization
 {
     internal class FolderSynchronizer : IFolderSynchronizer
     {
@@ -13,6 +13,7 @@
 
         public async Task ApplyAsync(IReadOnlyList<FileStatus> changes, string sourceDir, string destDir, IProgress<SyncProgress>? progress = null)
         {
+            // 領域規則：沒有變更就不建立空備份。Application 的 PrepareUpdate 另擋一次，那是為了不必開確認視窗。
             if (changes.Count == 0)
             {
                 throw new DomainException("沒有需要更新的檔案");

@@ -40,7 +40,6 @@ namespace FolderSync.Composition
             services.AddSingleton<IFileOperations, FileOperations>();
             services.AddSingleton<ISiteOfflineSwitch, AppOfflineFileSwitch>();
             services.AddTransient<IBackupRepository, FileSystemBackupRepository>();
-            services.AddTransient<IFolderSynchronizerFactory, FolderSynchronizerFactory>();
             return services;
         }
 
@@ -49,6 +48,7 @@ namespace FolderSync.Composition
             services.AddSingleton<AppSettingsProvider>();
             services.AddSingleton<FolderComparer>();
             services.AddTransient<FolderDiffService>();
+            services.AddTransient<IFolderSynchronizerFactory, FolderSynchronizerFactory>();
             return services;
         }
 
