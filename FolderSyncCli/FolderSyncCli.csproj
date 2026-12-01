@@ -27,6 +27,11 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
       <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
     </None>
+    <!-- 使用說明：給設定 CI 的人（或交給 AI 產生 pipeline）閱讀，隨 exe 交付。 -->
+    <None Update="CLI.md">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    </None>
     <!-- 第三方授權聲明與 GUI 共用一份（維護在 FolderSyncApp），CLI 單獨交付時也要隨 exe 附上。 -->
     <None Include="..\FolderSyncApp\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

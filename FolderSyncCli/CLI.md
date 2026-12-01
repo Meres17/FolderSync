@@ -1,0 +1,146 @@
+# FolderSyncCli 使用說明
+
+`FolderSyncCli.exe` 是 FolderSync 的命令列版本，用途是在 CI／部署腳本中，把「新版輸出資料夾（來源）」的差異更新到「站台資料夾（目標）」，不必整包覆蓋。一般操作人員請用 GUI（`FolderSyncApp.exe`），兩者共用同一份設定與備份。
+
+- 單一 exe，已內含 .NET runtime，主機不必另裝 .NET。
+- 只支援 Windows。
+- 要在**目標資料夾所在的主機**（或能以檔案路徑存取目標的主機）上執行。
+
+## 指令
+
+```text
+FolderSyncCli plan     --src <來源> --dest <目標> [--no-delete] [--config <路徑>]
+FolderSyncCli apply    --src <來源> --dest <目標> [--mode folder|site] [--no-delete] [--config <路徑>]
+FolderSyncCli rollback --src <來源> --dest <目標> [--mode folder|site] [--backup latest|<備份名稱>] [--config <路徑>]
+FolderSyncCli --help
+```
+
+| 指令 | 作用 | 會改檔案 |
+|---|---|---|
+| `plan` | 比對並列出差異，不動任何檔案（等同 GUI「預覽差異」） | 否 |
+| `apply` | 比對後先備份、再更新目標（等同 GUI「更新」，但不會跳確認） | 是 |
+| `rollback` | 用某一份備份把目標還原到該次更新前的狀態 | 是 |
+
+### 參數
+
+| 參數 | 適用 | 說明 |
+|---|---|---|
+| `--src` | 全部 | 來源資料夾（新版）。可用相對路徑，以執行時的工作目錄為準。`rollback` 只用它的資料夾名稱找備份，資料夾本身可以已不存在。 |
+| `--dest` | 全部 | 目標資料夾（被更新的站台），必須存在。 |
+| `--mode` | `apply`、`rollback` | `folder`（預設）：直接操作檔案。`site`：先在目標放 `App_offline.htm` 讓 IIS 站台離線、等 `SiteDelay` 毫秒後再操作，結束（含失敗）一律移除。 |
+| `--no-delete` | `plan`、`apply` | 不刪除「目標有、來源沒有」的檔案。**未加時預設會刪除。** |
+| `--backup` | `rollback` | `latest`（預設）＝名稱最新的一份；或指定備份資料夾名稱，例如 `20261201_103952`。 |
+| `--config` | 全部 | 指定設定檔；未指定時讀 exe 旁的 `appsettings.json`。指定的檔案不存在會以參數錯誤結束。 |
+
+指令與參數名稱不分大小寫；同一參數不可重複；指令不支援的參數會以參數錯誤結束（例如 `plan --mode`）。
+
+## 結束代碼（exit code）
+
+| 代碼 | 意義 |
+|---|---|
+| `0` | 成功，**包含「沒有需要更新的檔案」** |
+| `1` | 執行失敗：資料夾不存在、找不到備份、檔案存取失敗、套用失敗等。錯誤訊息寫在 stderr，以 `失敗：` 開頭 |
+| `2` | 參數錯誤：缺少必要參數、參數值不合法、不認得的指令。會一併印出用法 |
+
+CI 只要判斷 exit code 是否為 0 即可。
+
+## 比對規則
+
+- 只看**檔案內容**，不看修改時間：兩側大小不同即視為不同；大小相同才計算 SHA256 比對。時間不同但內容相同的檔案不會被更新。
+- 結果分三種：`新增檔案`（只有來源有）、`刪除檔案`（只有目標有）、`內容不同`。
+- 符合忽略規則的檔案一律不動（不複製、不覆蓋、不刪除），在輸出中以 `[略過｜<狀態>]` 列出供確認。
+
+## 設定檔（appsettings.json）
+
+放在 exe 旁，與 GUI 共用；GUI「設定檔」按鈕存的就是這份。檔案不存在或 JSON 格式錯誤時，**不會報錯**，一律使用下列預設值：
+
+```json
+{
+  "IgnoreFiles": ["appsettings*.json", "web.config", "App_offline.htm", "*.pdb"],
+  "IgnoreFolders": ["logs"],
+  "SiteDelay": 5000,
+  "RetentionCount": 10
+}
+```
+
+| 欄位 | 說明 |
+|---|---|
+| `IgnoreFiles` | 忽略的檔名，可用 `*`、`?` 萬用字元，比對檔名不分大小寫 |
+| `IgnoreFolders` | 忽略的資料夾名稱，路徑中任何一層符合即忽略 |
+| `SiteDelay` | `--mode site` 放上 `App_offline.htm` 後等待的毫秒數 |
+| `RetentionCount` | 每組來源／目標保留的備份份數，超過時刪最舊的；`0` 表示不限制 |
+
+`Source`、`Dest` 欄位只給 GUI 記住上次路徑，CLI 不讀。
+
+## 備份與還原
+
+- `apply` 更新前，會把將被覆蓋、刪除的目標檔案與將新增的來源檔案備份到：
+  `<exe 所在資料夾>\Backup\<來源資料夾名稱>_<目標資料夾名稱>\<yyyyMMdd_HHmmss>\`
+- 套用中途失敗時會自動用剛建立的備份還原，並以 exit code `1` 結束。
+- `rollback` 會還原被覆蓋、被刪除的檔案，並移除該次新增的檔案。
+- 備份依「來源與目標的**最後一層資料夾名稱**」分組：不同路徑但名稱相同的組合（例如兩個站台都叫 `wwwroot`）會共用同一組備份與保留份數，請避免。
+- 操作紀錄寫在 `<exe 所在資料夾>\logs\foldersync.log`（`apply`、`rollback` 才會寫）。
+
+## 輸出格式
+
+輸出為 UTF-8 純文字，一行一筆：
+
+```text
+掃描中…
+比對 0/1506（0%）
+比對 151/1506（10%）
+…
+比對 1506/1506（100%）
+來源：C:\build\output
+目標：D:\sites\web
+[新增檔案] b.txt
+[刪除檔案] c.txt
+[內容不同] bin\App.dll
+[略過｜內容不同] web.config
+共 3 個檔案要更新，1 個符合忽略規則略過
+站台離線，等待 5 秒
+備份 0/4（0%）
+…
+更新完成：D:\sites\web
+```
+
+- 進度：每個階段（比對、備份、更新、還原）開始時印一行，之後每跨過 10% 再印一行。
+- 心跳：超過 30 秒沒有任何進度（例如網路磁碟卡住）時印出 `仍在處理：<最後進度>，已 N 秒無進度`，之後每 30 秒再印一次。看到心跳代表程式還在等 I/O，不是當掉；程式本身沒有逾時，需要的話由 CI 的工作逾時處理。
+
+## 範例
+
+先預覽，再更新（PowerShell）：
+
+```powershell
+$cli = "D:\tools\FolderSync\FolderSyncCli.exe"
+& $cli plan --src "C:\build\output" --dest "D:\sites\web"
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+& $cli apply --src "C:\build\output" --dest "D:\sites\web" --mode site
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+```
+
+部署後發現問題，還原到這次更新前：
+
+```powershell
+& "D:\tools\FolderSync\FolderSyncCli.exe" rollback --src "C:\build\output" --dest "D:\sites\web" --mode site
+```
+
+Azure DevOps pipeline 步驟（在目標主機的 agent 上執行）：
+
+```yaml
+- task: PowerShell@2
+  displayName: 差異更新站台
+  timeoutInMinutes: 30
+  inputs:
+    targetType: inline
+    script: |
+      & "D:\tools\FolderSync\FolderSyncCli.exe" apply --src "$(Build.ArtifactStagingDirectory)\web" --dest "D:\sites\web" --mode site
+      exit $LASTEXITCODE
+```
+
+## 注意事項
+
+- `apply` 不會詢問確認，且**預設會刪除**目標多出的檔案；不確定時先跑 `plan` 或加 `--no-delete`。
+- 沒有鎖定機制：不要對同一個目標同時執行兩個 `apply`／`rollback`。
+- 設定檔、`App_offline.htm`、`Backup`、`logs` 都以 exe 所在資料夾為準，與從哪個工作目錄呼叫無關。
