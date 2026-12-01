@@ -50,19 +50,42 @@ namespace FolderSync.Tests.Application.Services
                 () => sut.Save("X:\\not\\exist\\path", "", "", "", "0"));
         }
 
-        [Fact]
-        public void Save_延遲非數字_視為零()
+        [Theory]
+        [InlineData("abc")]
+        [InlineData("")]
+        [InlineData("-1")]
+        [InlineData("5.5")]
+        [InlineData("1,000")]
+        public void Save_延遲不是非負整數_拋出例外且不存檔(string siteDelay)
         {
-            // Arrange
-            var repo = Substitute.For<IAppSettingsRepository>();
-            repo.Load().Returns(new AppSettings());
-            var sut = new AppSettingsService(repo, new AppSettingsProvider(repo), Substitute.For<IDirectoryProbe>());
+            // arrange
+            var mock = Substitute.For<IAppSettingsRepository>();
+            mock.Load().Returns(new AppSettings());
+            var sut = new AppSettingsService(mock, new AppSettingsProvider(mock), Substitute.For<IDirectoryProbe>());
 
-            // Act
-            sut.Save("", "", "", "", "abc");
+            // act
+            var ex = Assert.Throws<DomainException>(() => sut.Save("", "", "", "", siteDelay));
 
-            // Assert
-            repo.Received(1).Save(Arg.Is<AppSettings>(s => s.SiteDelay == 0));
+            // assert
+            Assert.Equal($"站台延遲只能填數字（毫秒）：「{siteDelay}」", ex.Message);
+            mock.DidNotReceive().Save(Arg.Any<AppSettings>());
+        }
+
+        [Theory]
+        [InlineData("0", 0)]
+        [InlineData(" 3000 ", 3000)]
+        public void Save_延遲為非負整數_去掉前後空白後存檔(string siteDelay, int expected)
+        {
+            // arrange
+            var mock = Substitute.For<IAppSettingsRepository>();
+            mock.Load().Returns(new AppSettings());
+            var sut = new AppSettingsService(mock, new AppSettingsProvider(mock), Substitute.For<IDirectoryProbe>());
+
+            // act
+            sut.Save("", "", "", "", siteDelay);
+
+            // assert
+            mock.Received(1).Save(Arg.Is<AppSettings>(s => s.SiteDelay == expected));
         }
 
         [Theory]
