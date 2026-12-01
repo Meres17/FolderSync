@@ -182,6 +182,20 @@ namespace FolderSyncApp.Views
             {
                 button.IsEnabled = !busy;
             }
+            UpdateBackupActions();
+        }
+
+        // 還原、刪除只作用在備份紀錄清單選取的項目；沒顯示備份紀錄或沒選取時變灰，不用按了才跳錯。
+        private void UpdateBackupActions()
+        {
+            var enabled = _busy == false && gvBackup.IsVisible && gvBackup.SelectedItems.Count > 0;
+            btnRestore.IsEnabled = enabled;
+            btnDeleteBackup.IsEnabled = enabled;
+        }
+
+        private void GvBackup_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+        {
+            UpdateBackupActions();
         }
 
         private async void BtnDeleteBackup_Click(object? sender, RoutedEventArgs e)
@@ -250,6 +264,7 @@ namespace FolderSyncApp.Views
             {
                 grid.SelectedIndex = 0;
             }
+            UpdateBackupActions();
         }
 
         private void ClearList()
@@ -259,17 +274,18 @@ namespace FolderSyncApp.Views
                 grid.ItemsSource = null;
                 grid.IsVisible = false;
             }
+            UpdateBackupActions();
         }
 
         private List<BackupFolder> GetSelectedBackupFolders()
         {
-            var grid = new[] { gvDiff, gvBackup }.FirstOrDefault(x => x.IsVisible);
-            if (grid == null || grid.SelectedItems.Count == 0)
+            // 按鈕只在備份紀錄有選取時可按，這裡保留防呆。
+            if (gvBackup.IsVisible == false || gvBackup.SelectedItems.Count == 0)
             {
                 throw new DomainException("請選擇備份紀錄");
             }
 
-            return grid.SelectedItems.OfType<BackupFolder>().ToList();
+            return gvBackup.SelectedItems.OfType<BackupFolder>().ToList();
         }
 
         private async void BtnOpenSettings_Click(object? sender, RoutedEventArgs e)

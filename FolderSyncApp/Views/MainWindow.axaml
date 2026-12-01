@@ -35,7 +35,7 @@
           <DataGridTextColumn Header="目標時間" Binding="{Binding 目標時間, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" Width="Auto" />
         </DataGrid.Columns>
       </DataGrid>
-      <DataGrid x:Name="gvBackup" x:DataType="vo:BackupFolder" IsVisible="False">
+      <DataGrid x:Name="gvBackup" x:DataType="vo:BackupFolder" IsVisible="False" SelectionChanged="GvBackup_SelectionChanged">
         <DataGrid.Columns>
           <DataGridTextColumn Header="備份名稱" Binding="{Binding 備份名稱}" Width="*" MinWidth="160" />
           <DataGridTextColumn Header="完整路徑" Binding="{Binding 完整路徑}" Width="2*" MinWidth="300" />
@@ -52,8 +52,8 @@
       </StackPanel>
       <StackPanel DockPanel.Dock="Bottom" Spacing="4" VerticalAlignment="Bottom">
         <Button x:Name="btnBackupList" Classes="success" Content="備份紀錄" Width="110" Height="30" Click="BtnBackupList_Click" />
-        <Button x:Name="btnRestore" Classes="danger" Content="還原備份" Width="110" Height="30" Click="BtnRestore_Click" />
-        <Button x:Name="btnDeleteBackup" Classes="danger" Content="刪除備份" Width="110" Height="30" Click="BtnDeleteBackup_Click" />
+        <Button x:Name="btnRestore" Classes="danger" Content="還原備份" Width="110" Height="30" IsEnabled="False" Click="BtnRestore_Click" />
+        <Button x:Name="btnDeleteBackup" Classes="danger" Content="刪除備份" Width="110" Height="30" IsEnabled="False" Click="BtnDeleteBackup_Click" />
       </StackPanel>
     </DockPanel>
 
