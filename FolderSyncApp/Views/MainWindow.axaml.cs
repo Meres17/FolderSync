@@ -60,33 +60,21 @@ namespace FolderSyncApp.Views
 
         private async void BtnCompare_Click(object? sender, RoutedEventArgs e)
         {
-            SetBusy(true);
-            try
-            {
-                await ShowCompareListAsync();
-            }
-            finally
-            {
-                SetBusy(false);
-            }
+            await RunBusyAsync(ShowCompareListAsync);
         }
 
         private async void BtnBackupList_Click(object? sender, RoutedEventArgs e)
         {
-            SetBusy(true);
-            try
-            {
-                await ShowBackupListAsync();
-            }
-            finally
-            {
-                SetBusy(false);
-            }
+            await RunBusyAsync(ShowBackupListAsync);
         }
 
         private async void BtnOverwrite_Click(object? sender, RoutedEventArgs e)
         {
-            SetBusy(true);
+            await RunBusyAsync(OverwriteAsync);
+        }
+
+        private async Task OverwriteAsync()
+        {
             try
             {
                 string source = _source, dest = _dest;
@@ -108,10 +96,6 @@ namespace FolderSyncApp.Views
                 ShowStatus("");
                 await Dialog.Error(this, ex);
             }
-            finally
-            {
-                SetBusy(false);
-            }
         }
 
         private void ShowStatus(string text)
@@ -132,7 +116,11 @@ namespace FolderSyncApp.Views
 
         private async void BtnRestore_Click(object? sender, RoutedEventArgs e)
         {
-            SetBusy(true);
+            await RunBusyAsync(RestoreAsync);
+        }
+
+        private async Task RestoreAsync()
+        {
             try
             {
                 var selected = GetSelectedBackupFolders();
@@ -142,7 +130,7 @@ namespace FolderSyncApp.Views
                 if (await Dialog.Confirm(this, $"確定要將備份 {names} {mode}還原到\n{dest}\n嗎？") == false)
                     return;
 
-                var progress = new Progress<SyncProgress>(p => ShowStatus(p.ToString()));
+                var progress = StatusProgress();
                 await Task.Run(() => _service.RollbackAsync(selected, dest, mode, progress));
                 ShowStatus($"{mode}還原完成：{names}");
                 await Dialog.Alert(this, $"{mode}還原成功");
@@ -154,10 +142,6 @@ namespace FolderSyncApp.Views
                 ShowStatus("");
                 await Dialog.Error(this, ex);
                 ClearList();
-            }
-            finally
-            {
-                SetBusy(false);
             }
         }
 
@@ -176,6 +160,20 @@ namespace FolderSyncApp.Views
             }
         }
 
+        // 執行期間鎖住所有按鈕並顯示等待游標；例外由各作業自行處理（錯誤後的畫面處置各不相同）。
+        private async Task RunBusyAsync(Func<Task> action)
+        {
+            SetBusy(true);
+            try
+            {
+                await action();
+            }
+            finally
+            {
+                SetBusy(false);
+            }
+        }
+
         private void SetBusy(bool busy)
         {
             _busy = busy;
@@ -188,7 +186,11 @@ namespace FolderSyncApp.Views
 
         private async void BtnDeleteBackup_Click(object? sender, RoutedEventArgs e)
         {
-            SetBusy(true);
+            await RunBusyAsync(DeleteBackupAsync);
+        }
+
+        private async Task DeleteBackupAsync()
+        {
             try
             {
                 var selected = GetSelectedBackupFolders();
@@ -204,10 +206,6 @@ namespace FolderSyncApp.Views
                 // 不重新列出：路徑失效時會再跳一次相同錯誤，清空讓使用者重新按「備份紀錄」。
                 await Dialog.Error(this, ex);
                 ClearList();
-            }
-            finally
-            {
-                SetBusy(false);
             }
         }
 
