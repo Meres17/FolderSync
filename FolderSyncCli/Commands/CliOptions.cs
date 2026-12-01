@@ -102,7 +102,7 @@
         private static string RequirePath(Dictionary<string, string> values, string name)
         {
             if (values.TryGetValue(name, out var value) && string.IsNullOrWhiteSpace(value) == false)
-                return Path.GetFullPath(value.Trim());
+                return Path.TrimEndingDirectorySeparator(Path.GetFullPath(value.Trim()));
 
             throw new CliArgumentException($"缺少必要參數：{name}");
         }
