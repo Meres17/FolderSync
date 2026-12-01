@@ -1,6 +1,6 @@
 # FolderSyncCli 使用說明
 
-`FolderSyncCli.exe` 是 FolderSync 的命令列版本，用途是在 CI／部署腳本中，把「新版輸出資料夾（來源）」的差異更新到「站台資料夾（目標）」，不必整包覆蓋。一般操作人員請用 GUI（`FolderSyncApp.exe`），兩者共用同一份設定與備份。
+`FolderSyncCli.exe` 是 FolderSync 的命令列版本，用途是在 CI／部署腳本中，把「新版輸出資料夾（來源）」的差異更新到「站台資料夾（目標）」，不必整包覆蓋。一般操作人員請用 GUI（`FolderSyncApp.exe`）。兩者分開交付，設定檔與備份各自放在自己的 exe 旁，彼此不共用。
 
 - 單一 exe，已內含 .NET runtime，主機不必另裝 .NET。
 - 只支援 Windows。
@@ -52,7 +52,7 @@ CI 只要判斷 exit code 是否為 0 即可。
 
 ## 設定檔（appsettings.json）
 
-放在 exe 旁，與 GUI 共用；GUI「設定檔」按鈕存的就是這份。檔案不存在時使用下列預設值；檔案存在但讀不到或 JSON 格式錯誤時，**不會改用預設值**，直接以 exit code `1` 結束（訊息含設定檔路徑），避免自訂的忽略規則消失後誤動到該略過的檔案：
+放在 `FolderSyncCli.exe` 旁（或以 `--config` 指定），與 GUI 的設定檔是不同份；可先用 GUI「設定檔」按鈕存好，再把 `appsettings.json` 複製過來。檔案不存在時使用下列預設值；檔案存在但讀不到或 JSON 格式錯誤時，**不會改用預設值**，直接以 exit code `1` 結束（訊息含設定檔路徑），避免自訂的忽略規則消失後誤動到該略過的檔案：
 
 ```json
 {
