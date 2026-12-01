@@ -38,7 +38,7 @@ namespace FolderSync.Composition
             services.AddSingleton<IFolderScanner, FolderScanner>();
             services.AddSingleton<IFileHasher, Sha256FileHasher>();
             services.AddSingleton<IFileOperations, FileOperations>();
-            services.AddSingleton<ISiteController, SiteController>();
+            services.AddSingleton<ISiteOfflineSwitch, AppOfflineFileSwitch>();
             services.AddTransient<IBackupRepository, FileSystemBackupRepository>();
             services.AddTransient<IFolderSynchronizerFactory, FolderSynchronizerFactory>();
             return services;

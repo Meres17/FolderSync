@@ -3,7 +3,7 @@
     /// <summary>
     /// 控制 .NET 站台上下線（透過 App_offline.htm）。
     /// </summary>
-    public interface ISiteController
+    public interface ISiteOfflineSwitch
     {
         void TakeOffline(string siteDir);
 

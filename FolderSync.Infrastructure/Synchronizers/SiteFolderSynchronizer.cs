@@ -3,10 +3,10 @@ namespace FolderSync.Infrastructure.Synchronizers
     internal class SiteFolderSynchronizer : IFolderSynchronizer
     {
         private readonly IFolderSynchronizer _inner;
-        private readonly ISiteController _site;
+        private readonly ISiteOfflineSwitch _site;
         private readonly int _offlineDelayMs;
 
-        public SiteFolderSynchronizer(IFolderSynchronizer inner, ISiteController site, int offlineDelayMs)
+        public SiteFolderSynchronizer(IFolderSynchronizer inner, ISiteOfflineSwitch site, int offlineDelayMs)
         {
             _inner = inner ?? throw new ArgumentNullException(nameof(inner));
             _site = site ?? throw new ArgumentNullException(nameof(site));

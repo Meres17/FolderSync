@@ -5,9 +5,9 @@
         private readonly IBackupRepository _backups;
         private readonly AppSettingsProvider _settings;
         private readonly IFileOperations _files;
-        private readonly ISiteController _site;
+        private readonly ISiteOfflineSwitch _site;
 
-        public FolderSynchronizerFactory(IBackupRepository backups, AppSettingsProvider settings, IFileOperations files, ISiteController site)
+        public FolderSynchronizerFactory(IBackupRepository backups, AppSettingsProvider settings, IFileOperations files, ISiteOfflineSwitch site)
         {
             _backups = backups ?? throw new ArgumentNullException(nameof(backups));
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));

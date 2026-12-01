@@ -1,6 +1,6 @@
 namespace FolderSync.Infrastructure.Sites
 {
-    public class SiteController : ISiteController
+    public class AppOfflineFileSwitch : ISiteOfflineSwitch
     {
         private const string OfflineFileName = "App_offline.htm";
 

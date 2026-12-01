@@ -110,9 +110,9 @@ namespace FolderSync.Tests.Infrastructure.Synchronizers
             return Substitute.For<IFolderSynchronizer>();
         }
 
-        private static ISiteController FakeSite()
+        private static ISiteOfflineSwitch FakeSite()
         {
-            return Substitute.For<ISiteController>();
+            return Substitute.For<ISiteOfflineSwitch>();
         }
     }
 }

@@ -3,7 +3,7 @@ using NSubstitute;
 
 namespace FolderSync.Tests.Infrastructure.Sites
 {
-    public class SiteControllerTests
+    public class AppOfflineFileSwitchTests
     {
         private const string SiteDir = "siteDir";
 
@@ -11,7 +11,7 @@ namespace FolderSync.Tests.Infrastructure.Sites
         public void TakeOffline_站台資料夾不存在_拋出異常()
         {
             // Arrange
-            var sut = Substitute.For<SiteController>();
+            var sut = Substitute.For<AppOfflineFileSwitch>();
             sut.DirectoryMissing(Arg.Any<string>()).Returns(true);
 
             // Act & Assert
@@ -22,7 +22,7 @@ namespace FolderSync.Tests.Infrastructure.Sites
         public void TakeOffline_找不到App_offline_htm_拋出異常()
         {
             // Arrange
-            var sut = Substitute.For<SiteController>();
+            var sut = Substitute.For<AppOfflineFileSwitch>();
             sut.DirectoryMissing(Arg.Any<string>()).Returns(false);
             sut.FileMissing(Arg.Any<string>()).Returns(true);
 
@@ -34,7 +34,7 @@ namespace FolderSync.Tests.Infrastructure.Sites
         public void TakeOffline_條件齊備時複製離線檔()
         {
             // Arrange
-            var sut = Substitute.For<SiteController>();
+            var sut = Substitute.For<AppOfflineFileSwitch>();
             sut.When(x => x.CopyOfflineFile(Arg.Any<string>(), Arg.Any<string>())).DoNotCallBase();
             sut.DirectoryMissing(Arg.Any<string>()).Returns(false);
             sut.FileMissing(Arg.Any<string>()).Returns(false);
@@ -50,7 +50,7 @@ namespace FolderSync.Tests.Infrastructure.Sites
         public void BringOnline_站台資料夾不存在_拋出異常()
         {
             // Arrange
-            var sut = Substitute.For<SiteController>();
+            var sut = Substitute.For<AppOfflineFileSwitch>();
             sut.DirectoryMissing(Arg.Any<string>()).Returns(true);
 
             // Act & Assert
@@ -63,7 +63,7 @@ namespace FolderSync.Tests.Infrastructure.Sites
         public void BringOnline_依有無離線檔決定是否刪除(bool offlineMissing, int received)
         {
             // Arrange
-            var sut = Substitute.For<SiteController>();
+            var sut = Substitute.For<AppOfflineFileSwitch>();
             sut.When(x => x.DeleteOfflineFile(Arg.Any<string>())).DoNotCallBase();
             sut.DirectoryMissing(Arg.Any<string>()).Returns(false);
             sut.FileMissing(Arg.Any<string>()).Returns(offlineMissing);
