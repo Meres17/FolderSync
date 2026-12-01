@@ -32,13 +32,21 @@ namespace FolderSync.Application.Services
         /// </summary>
         public UpdatePlan PrepareUpdate(string sourceDir, string destDir)
         {
-            var plan = _diff.GetPlan(RequireExisting(sourceDir, Source), RequireExisting(destDir, Dest));
+            var plan = ScanPlan(sourceDir, destDir);
             if (plan.變更.Count == 0)
             {
                 throw new DomainException("沒有需要更新的檔案");
             }
 
             return plan;
+        }
+
+        /// <summary>
+        /// 掃描一次產生更新計畫；沒有變更也照常回傳，由不經確認視窗的呼叫端（CLI）自行判斷。
+        /// </summary>
+        public UpdatePlan ScanPlan(string sourceDir, string destDir)
+        {
+            return _diff.GetPlan(RequireExisting(sourceDir, Source), RequireExisting(destDir, Dest));
         }
 
         /// <summary>
