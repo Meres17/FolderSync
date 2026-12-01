@@ -3,7 +3,7 @@ using NSubstitute;
 
 namespace FolderSync.Tests.Application.Services
 {
-    public class FolderSynchronizationServiceTests
+    public class AuditedSyncExecutorTests
     {
         private const string Src = "src";
         private const string Dst = "dst";
@@ -85,7 +85,7 @@ namespace FolderSync.Tests.Application.Services
             synchronizer.ApplyAsync(Arg.Any<IReadOnlyList<FileStatus>>(), Arg.Any<string>(), Arg.Any<string>())
                 .Returns(Task.FromException(new IOException("磁碟錯誤")));
             factory.Create(SyncMode.資料夾).Returns(synchronizer);
-            var sut = new FolderSynchronizationService(factory, backups, log);
+            var sut = new AuditedSyncExecutor(factory, backups, log);
 
             // Act & Assert
             await Assert.ThrowsAsync<IOException>(
@@ -93,11 +93,11 @@ namespace FolderSync.Tests.Application.Services
             log.Received(1).Error(Arg.Any<string>(), Arg.Any<IOException>());
         }
 
-        private static (FolderSynchronizationService, IFolderSynchronizerFactory, IBackupRepository) New()
+        private static (AuditedSyncExecutor, IFolderSynchronizerFactory, IBackupRepository) New()
         {
             var factory = Substitute.For<IFolderSynchronizerFactory>();
             var backups = Substitute.For<IBackupRepository>();
-            var sut = new FolderSynchronizationService(factory, backups, Substitute.For<IAuditLog>());
+            var sut = new AuditedSyncExecutor(factory, backups, Substitute.For<IAuditLog>());
             return (sut, factory, backups);
         }
     }

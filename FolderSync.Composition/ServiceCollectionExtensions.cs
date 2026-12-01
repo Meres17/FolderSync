@@ -54,7 +54,7 @@ namespace FolderSync.Composition
 
         private static IServiceCollection AddApplication(this IServiceCollection services)
         {
-            services.AddTransient<FolderSynchronizationService>();
+            services.AddTransient<AuditedSyncExecutor>();
             services.AddTransient<FolderSyncService>();
             services.AddTransient<AppSettingsService>();
             return services;

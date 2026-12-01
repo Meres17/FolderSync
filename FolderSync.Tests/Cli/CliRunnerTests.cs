@@ -159,7 +159,7 @@ namespace FolderSync.Tests.Cli
             var directories = Substitute.For<IDirectoryProbe>();
             directories.Exists(Arg.Any<string>()).Returns(true);
             var diff = new FolderDiffService(scanner, new FolderComparer(Substitute.For<IFileHasher>()), new AppSettingsProvider(settings));
-            var sync = new FolderSynchronizationService(factory, backups, Substitute.For<IAuditLog>());
+            var sync = new AuditedSyncExecutor(factory, backups, Substitute.For<IAuditLog>());
             return new CliRunner(new FolderSyncService(diff, sync, directories), output, error ?? new StringWriter());
         }
 

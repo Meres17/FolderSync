@@ -7,10 +7,10 @@ namespace FolderSync.Application.Services
         private const string Dest = "目標";
 
         private readonly FolderDiffService _diff;
-        private readonly FolderSynchronizationService _sync;
+        private readonly AuditedSyncExecutor _sync;
         private readonly IDirectoryProbe _directories;
 
-        public FolderSyncService(FolderDiffService diff, FolderSynchronizationService sync, IDirectoryProbe directories)
+        public FolderSyncService(FolderDiffService diff, AuditedSyncExecutor sync, IDirectoryProbe directories)
         {
             _diff = diff ?? throw new ArgumentNullException(nameof(diff));
             _sync = sync ?? throw new ArgumentNullException(nameof(sync));
