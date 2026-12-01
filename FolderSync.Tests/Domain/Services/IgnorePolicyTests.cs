@@ -72,5 +72,51 @@ namespace FolderSync.Tests.Domain.Services
             // Act & Assert
             Assert.Equal(expected, sut.ShouldIgnore(relativePath));
         }
+
+        [Theory]
+        [InlineData("log*", "*")]
+        [InlineData("a?", "?")]
+        [InlineData("sub\\logs", "\\")]
+        [InlineData("C:", ":")]
+        public void Constructor_忽略資料夾含無效符號_拋出例外指出名稱與符號(string folder, string invalidChar)
+        {
+            // arrange
+            var folders = new[] { "bin", folder };
+
+            // act
+            var ex = Assert.Throws<DomainException>(() => new IgnorePolicy(Array.Empty<string>(), folders));
+
+            // assert
+            Assert.Equal($"「{folder}」有無效符號「{invalidChar}」", ex.Message);
+        }
+
+        [Theory]
+        [InlineData("sub/a.txt", "/")]
+        [InlineData("a|b.txt", "|")]
+        [InlineData("<a>.txt", "<")]
+        public void Constructor_忽略檔名含無效符號_拋出例外指出名稱與符號(string file, string invalidChar)
+        {
+            // arrange
+            var files = new[] { file };
+
+            // act
+            var ex = Assert.Throws<DomainException>(() => new IgnorePolicy(files, Array.Empty<string>()));
+
+            // assert
+            Assert.Equal($"「{file}」有無效符號「{invalidChar}」", ex.Message);
+        }
+
+        [Fact]
+        public void From_手改設定檔寫入無效資料夾名稱_同樣擋下()
+        {
+            // arrange
+            var settings = new AppSettings { IgnoreFolders = new[] { "logs/old" } };
+
+            // act
+            var ex = Assert.Throws<DomainException>(() => IgnorePolicy.From(settings));
+
+            // assert
+            Assert.Equal("「logs/old」有無效符號「/」", ex.Message);
+        }
     }
 }
