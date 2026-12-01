@@ -1,5 +1,9 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+  <!--
+    已規劃棄用（2026-12）：新功能與 UI 改善只做在 FolderSyncApp（Avalonia）。
+    本專案只維持可建置，共用層改簽章時跟著改到能編譯即可，不補新功能、不做畫面對齊。
+  -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
