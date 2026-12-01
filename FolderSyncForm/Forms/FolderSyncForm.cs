@@ -156,14 +156,20 @@ namespace FolderSyncForm.Forms
             try
             {
                 var selected = GetSelectedBackupFolders();
+                if (selected.Count > 1)
+                {
+                    throw new DomainException("要還原的檔案只能選一個");
+                }
+
+                var backup = selected[0];
                 string dest = _dest;
                 SyncMode mode = _mode;
-                var names = string.Join("、", selected.Select(x => x.備份名稱));
+                var names = backup.備份名稱;
                 if (Dialog.Confirm($"確定要將備份 {names} {mode}還原到\n{dest}\n嗎？") == false)
                     return;
 
                 var progress = new Progress<SyncProgress>(p => ShowStatus(p.ToString()));
-                await Task.Run(() => _service.RollbackAsync(selected, dest, mode, progress));
+                await Task.Run(() => _service.RollbackAsync(backup, dest, mode, progress));
                 ShowStatus($"{mode}還原完成：{names}");
                 Dialog.Alert($"{mode}還原成功");
                 await ShowCompareListAsync();

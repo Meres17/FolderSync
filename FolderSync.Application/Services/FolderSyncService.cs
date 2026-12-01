@@ -67,11 +67,13 @@ namespace FolderSync.Application.Services
             return _sync.ApplyAsync(plan.變更, source, dest, mode, progress);
         }
 
-        public Task RollbackAsync(IReadOnlyList<BackupFolder> selected, string destDir, SyncMode mode, IProgress<SyncProgress>? progress = null)
+        /// <summary>
+        /// 一次還原一個備份；選取幾筆是畫面的事，由呼叫端決定要還原哪一個。
+        /// </summary>
+        public Task RollbackAsync(BackupFolder backup, string destDir, SyncMode mode, IProgress<SyncProgress>? progress = null)
         {
-            var backupDir = RequireSingleBackupPath(selected);
-            RequireBackupExists(backupDir);
-            return _sync.RollbackAsync(backupDir, RequireExisting(destDir, Dest), mode, progress);
+            RequireBackupExists(backup.完整路徑);
+            return _sync.RollbackAsync(backup.完整路徑, RequireExisting(destDir, Dest), mode, progress);
         }
 
         public void DeleteBackups(IReadOnlyList<BackupFolder> selected)
@@ -90,21 +92,6 @@ namespace FolderSync.Application.Services
             {
                 _sync.DeleteBackup(folder.完整路徑);
             }
-        }
-
-        private static string RequireSingleBackupPath(IReadOnlyList<BackupFolder> selected)
-        {
-            if (selected.Count == 0)
-            {
-                throw new DomainException("選擇的備份紀錄不存在");
-            }
-
-            if (selected.Count > 1)
-            {
-                throw new DomainException("要還原的檔案只能選一個");
-            }
-
-            return selected[0].完整路徑;
         }
 
         // 去掉結尾的 \，否則 Path.GetFileName 會取到空字串，備份資料夾名稱對不上。

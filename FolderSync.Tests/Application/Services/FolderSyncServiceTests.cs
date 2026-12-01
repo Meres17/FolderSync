@@ -92,37 +92,13 @@ namespace FolderSync.Tests.Application.Services
             var (sut, _, factory, _) = NewService();
             var sync = Substitute.For<IFolderSynchronizer>();
             factory.Create(SyncMode.站台).Returns(sync);
-            var selected = new List<BackupFolder> { new("C:\\backup\\20230101_1200") };
+            var backup = new BackupFolder("C:\\backup\\20230101_1200");
 
             // Act
-            await sut.RollbackAsync(selected, Dst, SyncMode.站台);
+            await sut.RollbackAsync(backup, Dst, SyncMode.站台);
 
             // Assert
             await sync.Received(1).RollbackAsync("C:\\backup\\20230101_1200", Dst);
-        }
-
-        [Fact]
-        public async Task RollbackAsync_沒有選取_拋出DomainException()
-        {
-            // Arrange
-            var (sut, _, _, _) = NewService();
-
-            // Act & Assert
-            await Assert.ThrowsAsync<DomainException>(
-                () => sut.RollbackAsync(new List<BackupFolder>(), Dst, SyncMode.資料夾));
-        }
-
-        [Fact]
-        public async Task RollbackAsync_選取多筆_拋出DomainException()
-        {
-            // Arrange
-            var (sut, _, _, _) = NewService();
-            var selected = new List<BackupFolder> { new("a"), new("b") };
-
-            // Act & Assert
-            var ex = await Assert.ThrowsAsync<DomainException>(
-                () => sut.RollbackAsync(selected, Dst, SyncMode.資料夾));
-            Assert.Equal("要還原的檔案只能選一個", ex.Message);
         }
 
         [Fact]
@@ -263,10 +239,10 @@ namespace FolderSync.Tests.Application.Services
         {
             // arrange
             var (sut, _, factory, _) = NewService(ExistOnly(Dst));
-            var selected = new List<BackupFolder> { new("C:\\backup\\20230101_1200") };
+            var backup = new BackupFolder("C:\\backup\\20230101_1200");
 
             // act
-            var ex = await Assert.ThrowsAsync<DomainException>(() => sut.RollbackAsync(selected, Dst, SyncMode.資料夾));
+            var ex = await Assert.ThrowsAsync<DomainException>(() => sut.RollbackAsync(backup, Dst, SyncMode.資料夾));
 
             // assert
             Assert.Equal("備份紀錄已不存在：20230101_1200，請重新按「備份紀錄」", ex.Message);
@@ -278,10 +254,10 @@ namespace FolderSync.Tests.Application.Services
         {
             // arrange
             var (sut, _, factory, _) = NewService(ExistOnly("C:\\backup\\20230101_1200"));
-            var selected = new List<BackupFolder> { new("C:\\backup\\20230101_1200") };
+            var backup = new BackupFolder("C:\\backup\\20230101_1200");
 
             // act
-            var ex = await Assert.ThrowsAsync<DomainException>(() => sut.RollbackAsync(selected, Dst, SyncMode.資料夾));
+            var ex = await Assert.ThrowsAsync<DomainException>(() => sut.RollbackAsync(backup, Dst, SyncMode.資料夾));
 
             // assert
             Assert.Equal("找不到目標資料夾：dst", ex.Message);

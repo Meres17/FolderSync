@@ -64,7 +64,7 @@
         {
             var backup = SelectBackup(_service.GetBackupFolders(options.Source, options.Dest), options.Backup);
             _output.WriteLine($"還原備份：{backup.備份名稱}");
-            await _service.RollbackAsync(new[] { backup }, options.Dest, options.Mode, progress);
+            await _service.RollbackAsync(backup,options.Dest, options.Mode, progress);
             _output.WriteLine($"還原完成：{options.Dest}");
             return ExitCode.Success;
         }
