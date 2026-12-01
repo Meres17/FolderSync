@@ -127,7 +127,7 @@ namespace FolderSyncApp.Views
         // 更新前列出「有差異但符合忽略規則」的檔案，讓使用者做最終確認。
         private Task<bool> ConfirmOverwriteAsync(UpdatePlan plan, SyncMode mode)
         {
-            return Dialog.ConfirmList(this, PlanText.ConfirmMessage(plan, mode, _settings.Current), PlanText.SkipLines(plan));
+            return Dialog.ConfirmList(this, PlanText.ConfirmMessage(plan, mode, _settings.Current), PlanText.SkipLines(plan), PlanText.ChangeLines(plan));
         }
 
         private async void BtnRestore_Click(object? sender, RoutedEventArgs e)

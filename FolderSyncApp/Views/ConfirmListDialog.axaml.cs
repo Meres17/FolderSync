@@ -5,7 +5,7 @@ using Avalonia.Interactivity;
 namespace FolderSyncApp.Views
 {
     /// <summary>
-    /// 帶可捲動清單的確認視窗，用於清單可能很長的最終確認；說明與清單標籤可局部上色。
+    /// 更新前的最終確認：上方說明可局部上色，下方以頁籤切換「略過」與「變更」清單。
     /// </summary>
     public partial class ConfirmListDialog : Window
     {
@@ -17,13 +17,15 @@ namespace FolderSyncApp.Views
             InitializeComponent();
         }
 
-        public ConfirmListDialog(IEnumerable<Inline> message, IReadOnlyList<ConfirmLine> lines)
+        public ConfirmListDialog(IEnumerable<Inline> message, IReadOnlyList<ConfirmLine> skipped, IReadOnlyList<ConfirmLine> changes)
         {
             InitializeComponent();
             lblMessage.Inlines = new InlineCollection();
             lblMessage.Inlines.AddRange(message);
-            lstLines.ItemsSource = lines;
-            lstLines.IsVisible = lines.Count > 0;
+            tabSkipped.Header = $"略過（{skipped.Count}）";
+            lstSkipped.ItemsSource = skipped;
+            tabChanges.Header = $"變更（{changes.Count}）";
+            lstChanges.ItemsSource = changes;
         }
 
         private void BtnConfirm_Click(object? sender, RoutedEventArgs e)

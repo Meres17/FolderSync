@@ -4,24 +4,56 @@
         x:Class="FolderSyncApp.Views.ConfirmListDialog"
         Title="確認" Width="700" Height="464" MinWidth="480" MinHeight="320"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <!-- 頁籤：未選灰底、選取用主色（同 Button.primary）白字，一眼看出目前在哪個清單；覆寫 Fluent 主題資源，只影響本視窗 -->
+  <Window.Resources>
+    <SolidColorBrush x:Key="TabItemHeaderBackgroundUnselected" Color="#E9ECEF" />
+    <SolidColorBrush x:Key="TabItemHeaderBackgroundUnselectedPointerOver" Color="#DEE2E6" />
+    <SolidColorBrush x:Key="TabItemHeaderBackgroundUnselectedPressed" Color="#CED4DA" />
+    <SolidColorBrush x:Key="TabItemHeaderBackgroundSelected" Color="#3D7EBB" />
+    <SolidColorBrush x:Key="TabItemHeaderBackgroundSelectedPointerOver" Color="#3771A8" />
+    <SolidColorBrush x:Key="TabItemHeaderBackgroundSelectedPressed" Color="#316596" />
+    <SolidColorBrush x:Key="TabItemHeaderForegroundUnselected" Color="#495057" />
+    <SolidColorBrush x:Key="TabItemHeaderForegroundUnselectedPointerOver" Color="#495057" />
+    <SolidColorBrush x:Key="TabItemHeaderForegroundUnselectedPressed" Color="#495057" />
+    <SolidColorBrush x:Key="TabItemHeaderForegroundSelected" Color="White" />
+    <SolidColorBrush x:Key="TabItemHeaderForegroundSelectedPointerOver" Color="White" />
+    <SolidColorBrush x:Key="TabItemHeaderForegroundSelectedPressed" Color="White" />
+    <SolidColorBrush x:Key="TabItemHeaderSelectedPipeFill" Color="Transparent" />
+    <x:Double x:Key="TabItemHeaderFontSize">14</x:Double>
+    <x:Double x:Key="TabItemMinHeight">32</x:Double>
+  </Window.Resources>
+  <Window.Styles>
+    <Style Selector="TabItem">
+      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="Margin" Value="0,0,4,0" />
+    </Style>
+  </Window.Styles>
+  <!-- 兩個清單共用：每行的標籤依處理方式上色 -->
+  <Window.DataTemplates>
+    <DataTemplate x:DataType="h:ConfirmLine">
+      <TextBlock>
+        <Run Text="{Binding Tag}" Foreground="{Binding TagBrush}" FontWeight="Bold" />
+        <Run Text=" " />
+        <Run Text="{Binding Text}" />
+      </TextBlock>
+    </DataTemplate>
+  </Window.DataTemplates>
   <DockPanel Margin="12">
     <TextBlock x:Name="lblMessage" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,8" />
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6" Margin="0,10,0,0">
       <Button x:Name="btnConfirmOverwrite" Classes="danger" Content="確定更新" Width="107" Height="34" Click="BtnConfirm_Click" />
       <Button x:Name="btnCancel" Classes="neutral" Content="取消" Width="107" Height="34" IsCancel="True" Click="BtnCancel_Click" />
     </StackPanel>
-    <!-- 每行的標籤依處理方式上色；清單可能很長，用 ListBox 虛擬化捲動 -->
-    <ListBox x:Name="lstLines" BorderBrush="#D0D7DE" BorderThickness="1"
-             ScrollViewer.HorizontalScrollBarVisibility="Auto">
-      <ListBox.ItemTemplate>
-        <DataTemplate x:DataType="h:ConfirmLine">
-          <TextBlock>
-            <Run Text="{Binding Tag}" Foreground="{Binding TagBrush}" FontWeight="Bold" />
-            <Run Text=" " />
-            <Run Text="{Binding Text}" />
-          </TextBlock>
-        </DataTemplate>
-      </ListBox.ItemTemplate>
-    </ListBox>
+    <!-- 預設停在「略過」：最需要注意的是不會被更新的設定檔；要看實際會動哪些檔案再切到「變更」。清單可能很長，用 ListBox 虛擬化捲動 -->
+    <TabControl x:Name="tabs" SelectedIndex="0" Padding="0">
+      <TabItem x:Name="tabSkipped">
+        <ListBox x:Name="lstSkipped" BorderBrush="#D0D7DE" BorderThickness="1"
+                 ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+      </TabItem>
+      <TabItem x:Name="tabChanges">
+        <ListBox x:Name="lstChanges" BorderBrush="#D0D7DE" BorderThickness="1"
+                 ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+      </TabItem>
+    </TabControl>
   </DockPanel>
 </Window>

@@ -45,12 +45,31 @@ namespace FolderSyncApp.Helpers
                 new Run($"忽略檔名：{string.Join("、", settings.IgnoreFiles)}") { Foreground = Muted },
                 new LineBreak(),
                 new Run($"忽略資料夾：{string.Join("、", settings.IgnoreFolders)}") { Foreground = Muted },
+                new LineBreak(),
+                new Run("更新前會先備份，可用「還原備份」復原。") { Foreground = Muted },
             };
         }
 
         public static IReadOnlyList<ConfirmLine> SkipLines(UpdatePlan plan)
         {
             return plan.略過.Select(SkipLine).ToList();
+        }
+
+        public static IReadOnlyList<ConfirmLine> ChangeLines(UpdatePlan plan)
+        {
+            return plan.變更.Select(ChangeLine).ToList();
+        }
+
+        // 將執行的動作；刪除無法從目標資料夾直接復原（只能靠備份還原），用危險色。
+        private static ConfirmLine ChangeLine(FileStatus file)
+        {
+            return file.狀態 switch
+            {
+                CompareState.新增檔案 => new ConfirmLine("[新增]", Info, file.相對路徑),
+                CompareState.內容不同 => new ConfirmLine("[覆蓋]", Muted, file.相對路徑),
+                CompareState.刪除檔案 => new ConfirmLine("[刪除]", Danger, file.相對路徑),
+                _ => new ConfirmLine($"[{file.狀態}]", Muted, file.相對路徑),
+            };
         }
 
         // 顯示略過後實際的處理結果，避免比對狀態（如「刪除檔案」）被誤讀成將執行的動作。
