@@ -45,6 +45,74 @@ namespace FolderSync.Tests.Domain.Services
             Assert.Equal("appsettings.Production.json", Assert.Single(result.略過).檔名);
         }
 
+        [Fact]
+        public void GetPlan_先回報掃描中_比對總數為兩側路徑聯集且含忽略檔案()
+        {
+            // arrange
+            var stub = Substitute.For<IFolderScanner>();
+            stub.Scan("src").Returns(new[] { Snap("a.txt"), Snap("b.txt"), Snap("web.config") });
+            stub.Scan("dst").Returns(new[] { Snap("b.txt"), Snap("c.txt") });
+            var settings = CreateSettings(new AppSettings { IgnoreFiles = new[] { "web.config" }, IgnoreFolders = Array.Empty<string>() });
+            var sut = new FolderDiffService(stub, new FolderComparer(Substitute.For<IFileHasher>()), settings);
+            var fake = new RecordingProgress();
+
+            // act
+            sut.GetPlan("src", "dst", fake);
+
+            // assert
+            Assert.Equal(new SyncProgress("掃描中…", 0, 0), fake.Reports.First());
+            Assert.Contains(new SyncProgress("比對", 0, 4), fake.Reports);
+            Assert.Contains(new SyncProgress("比對", 4, 4), fake.Reports);
+        }
+
+        [Fact]
+        public void GetDiff_回報比對完成數()
+        {
+            // arrange
+            var stub = Substitute.For<IFolderScanner>();
+            stub.Scan("src").Returns(new[] { Snap("a.txt") });
+            stub.Scan("dst").Returns(new[] { Snap("b.txt") });
+            var sut = new FolderDiffService(stub, new FolderComparer(Substitute.For<IFileHasher>()), CreateSettings(new AppSettings()));
+            var fake = new RecordingProgress();
+
+            // act
+            sut.GetDiff("src", "dst", fake);
+
+            // assert
+            Assert.Contains(new SyncProgress("比對", 2, 2), fake.Reports);
+        }
+
+        private static FileSnapshot Snap(string relativePath)
+        {
+            return new FileSnapshot(relativePath, "full\\" + relativePath, new DateTime(2023, 1, 1), 0);
+        }
+
+        // 同步記錄每次回報；Progress<T> 會丟到執行緒池，斷言時可能還沒收到。
+        private sealed class RecordingProgress : IProgress<SyncProgress>
+        {
+            private readonly object _gate = new();
+            private readonly List<SyncProgress> _reports = new();
+
+            public IReadOnlyList<SyncProgress> Reports
+            {
+                get
+                {
+                    lock (_gate)
+                    {
+                        return _reports.ToList();
+                    }
+                }
+            }
+
+            public void Report(SyncProgress value)
+            {
+                lock (_gate)
+                {
+                    _reports.Add(value);
+                }
+            }
+        }
+
         private static AppSettingsProvider CreateSettings(AppSettings settings)
         {
             var repo = Substitute.For<IAppSettingsRepository>();
