@@ -1,4 +1,5 @@
 ﻿using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
@@ -30,10 +31,23 @@ namespace FolderSyncApp
         {
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && _services != null)
             {
-                desktop.MainWindow = _services.GetRequiredService<MainWindow>();
+                desktop.MainWindow = CreateMainWindow(_services);
             }
 
             base.OnFrameworkInitializationCompleted();
+        }
+
+        // 建立主畫面時就會讀設定檔；格式錯誤改顯示錯誤訊息，按確定後結束程式。
+        private static Window CreateMainWindow(IServiceProvider services)
+        {
+            try
+            {
+                return services.GetRequiredService<MainWindow>();
+            }
+            catch (DomainException ex)
+            {
+                return new MessageDialog(ex.Message, withCancel: false) { Title = "FolderSync" };
+            }
         }
     }
 }

@@ -49,17 +49,32 @@ namespace FolderSync.Tests.Infrastructure.Repositories
         }
 
         [Fact]
-        public void Load_內容毀損_回傳預設設定()
+        public void Load_內容毀損_拋出設定檔格式錯誤並指出路徑()
         {
-            // Arrange
+            // arrange
             File.WriteAllText(_path, "{ not valid json");
             var sut = new JsonAppSettingsRepository(_path);
 
-            // Act
-            var loaded = sut.Load();
+            // act
+            var ex = Assert.Throws<DomainException>(() => sut.Load());
 
-            // Assert
-            Assert.Equal("", loaded.Source);
+            // assert
+            Assert.Contains("設定檔無法讀取或格式錯誤", ex.Message);
+            Assert.Contains(_path, ex.Message);
+        }
+
+        [Fact]
+        public void Load_內容為null_回傳預設設定()
+        {
+            // arrange
+            File.WriteAllText(_path, "null");
+            var sut = new JsonAppSettingsRepository(_path);
+
+            // act
+            var result = sut.Load();
+
+            // assert
+            Assert.Equal(new[] { "logs" }, result.IgnoreFolders);
         }
 
         public void Dispose()

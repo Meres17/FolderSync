@@ -28,7 +28,19 @@ namespace FolderSyncCli
             }
 
             using var provider = new ServiceCollection().AddFolderSyncCli(options.ConfigPath).BuildServiceProvider();
-            return await provider.GetRequiredService<CliRunner>().RunAsync(options);
+            CliRunner runner;
+            try
+            {
+                // 建立時就會讀設定檔，格式錯誤在這裡擋下。
+                runner = provider.GetRequiredService<CliRunner>();
+            }
+            catch (DomainException ex)
+            {
+                Console.Error.WriteLine($"失敗：{ex.Message}");
+                return ExitCode.Failure;
+            }
+
+            return await runner.RunAsync(options);
         }
     }
 }
