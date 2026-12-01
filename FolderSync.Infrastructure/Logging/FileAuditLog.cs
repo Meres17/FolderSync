@@ -11,7 +11,7 @@
 
         public FileAuditLog(string? path = null, TimeProvider? clock = null)
         {
-            _path = path ?? Path.Combine(Directory.GetCurrentDirectory(), "logs", "foldersync.log");
+            _path = path ?? Path.Combine(AppContext.BaseDirectory, "logs", "foldersync.log");
             _clock = clock ?? TimeProvider.System;
         }
 

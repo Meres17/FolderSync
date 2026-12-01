@@ -10,7 +10,7 @@ namespace FolderSync.Infrastructure.Repositories
 
         public JsonAppSettingsRepository(string? path = null)
         {
-            _path = path ?? Path.Combine(Directory.GetCurrentDirectory(), FileName);
+            _path = path ?? Path.Combine(AppContext.BaseDirectory, FileName);
         }
 
         public AppSettings Load()

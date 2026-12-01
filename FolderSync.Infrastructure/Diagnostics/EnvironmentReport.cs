@@ -17,7 +17,7 @@ namespace FolderSync.Infrastructure.Diagnostics
         public EnvironmentReport(TimeProvider clock, string? path = null)
         {
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
-            _path = path ?? Path.Combine(Directory.GetCurrentDirectory(), FileName);
+            _path = path ?? Path.Combine(AppContext.BaseDirectory, FileName);
         }
 
         public void Write()

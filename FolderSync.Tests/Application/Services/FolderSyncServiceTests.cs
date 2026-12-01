@@ -42,7 +42,7 @@ namespace FolderSync.Tests.Application.Services
             var (sut, _, factory, _) = NewService();
             var sync = Substitute.For<IFolderSynchronizer>();
             factory.Create(SyncMode.資料夾).Returns(sync);
-            var plan = CreatePlan(new List<FileStatus> { new("a.txt", "full\\a.txt", new DateTime(2023, 1, 1), null, null) });
+            var plan = CreatePlan(new List<FileStatus> { new("a.txt", "full\\a.txt", new DateTime(2023, 1, 1), null, null, sameContent: false) });
             var progress = Substitute.For<IProgress<SyncProgress>>();
 
             // act
@@ -305,7 +305,7 @@ namespace FolderSync.Tests.Application.Services
 
         private static FileSnapshot Snap(string relativePath)
         {
-            return new FileSnapshot(relativePath, "full\\" + relativePath, new DateTime(2023, 1, 1));
+            return new FileSnapshot(relativePath, "full\\" + relativePath, new DateTime(2023, 1, 1), 0);
         }
 
         private static (FolderSyncService, IFolderScanner, IFolderSynchronizerFactory, IBackupRepository) NewService(IDirectoryProbe? directories = null)
@@ -315,7 +315,7 @@ namespace FolderSync.Tests.Application.Services
             var backups = Substitute.For<IBackupRepository>();
             var repo = Substitute.For<IAppSettingsRepository>();
             repo.Load().Returns(new AppSettings());
-            var diff = new FolderDiffService(scanner, new FolderComparer(), new AppSettingsProvider(repo));
+            var diff = new FolderDiffService(scanner, new FolderComparer(Substitute.For<IFileHasher>()), new AppSettingsProvider(repo));
             var sync = new FolderSynchronizationService(factory, backups, Substitute.For<IAuditLog>());
             var sut = new FolderSyncService(diff, sync, directories ?? AllExist());
             return (sut, scanner, factory, backups);

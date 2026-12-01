@@ -55,7 +55,7 @@
         private Task ApplyToDestinationAsync(IReadOnlyList<FileStatus> changes, string destDir, IProgress<SyncProgress>? progress)
         {
             var copies = changes
-                .Where(x => x.狀態 is CompareState.新增檔案 or CompareState.時間不同)
+                .Where(x => x.狀態 is CompareState.新增檔案 or CompareState.內容不同)
                 .Select(file => new CopyOperation(file.PathOf(FileSide.來源), file.相對路徑))
                 .ToList();
             var deletes = changes

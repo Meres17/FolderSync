@@ -10,11 +10,11 @@ namespace FolderSync.Tests.Domain.Services
         {
             // Arrange
             var scanner = Substitute.For<IFolderScanner>();
-            scanner.Scan("src").Returns(new[] { new FileSnapshot("a.txt", "full\\a.txt", new DateTime(2023, 1, 1)) });
+            scanner.Scan("src").Returns(new[] { new FileSnapshot("a.txt", "full\\a.txt", new DateTime(2023, 1, 1), 0) });
             scanner.Scan("dst").Returns(Array.Empty<FileSnapshot>());
             var repo = Substitute.For<IAppSettingsRepository>();
             repo.Load().Returns(new AppSettings());
-            var sut = new FolderDiffService(scanner, new FolderComparer(), new AppSettingsProvider(repo));
+            var sut = new FolderDiffService(scanner, new FolderComparer(Substitute.For<IFileHasher>()), new AppSettingsProvider(repo));
 
             // Act
             var diff = sut.GetDiff("src", "dst");
@@ -31,11 +31,11 @@ namespace FolderSync.Tests.Domain.Services
             var stub = Substitute.For<IFolderScanner>();
             stub.Scan("src").Returns(new[]
             {
-                new FileSnapshot("appsettings.Production.json", "full\\appsettings.Production.json", new DateTime(2023, 1, 1)),
-                new FileSnapshot("a.txt", "full\\a.txt", new DateTime(2023, 1, 1)),
+                new FileSnapshot("appsettings.Production.json", "full\\appsettings.Production.json", new DateTime(2023, 1, 1), 0),
+                new FileSnapshot("a.txt", "full\\a.txt", new DateTime(2023, 1, 1), 0),
             });
             stub.Scan("dst").Returns(Array.Empty<FileSnapshot>());
-            var sut = new FolderDiffService(stub, new FolderComparer(), CreateSettings(new AppSettings()));
+            var sut = new FolderDiffService(stub, new FolderComparer(Substitute.For<IFileHasher>()), CreateSettings(new AppSettings()));
 
             // act
             var result = sut.GetPlan("src", "dst");

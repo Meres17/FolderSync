@@ -145,7 +145,7 @@ namespace FolderSyncForm.Forms
             {
                 CompareState.新增檔案 => "不複製｜來源才有",
                 CompareState.刪除檔案 => "不刪除｜目標才有",
-                CompareState.時間不同 => "不覆蓋｜兩邊不同",
+                CompareState.內容不同 => "不覆蓋｜兩邊不同",
                 _ => state.ToString(),
             };
         }

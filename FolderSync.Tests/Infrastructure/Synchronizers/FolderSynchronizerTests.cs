@@ -26,8 +26,8 @@ namespace FolderSync.Tests.Infrastructure.Synchronizers
             var files = new List<FileStatus>
             {
                 FakeFileStatus(CompareState.新增檔案),
-                FakeFileStatus(CompareState.時間不同),
-                FakeFileStatus(CompareState.時間不同),
+                FakeFileStatus(CompareState.內容不同),
+                FakeFileStatus(CompareState.內容不同),
                 FakeFileStatus(CompareState.刪除檔案),
                 FakeFileStatus(CompareState.刪除檔案),
                 FakeFileStatus(CompareState.刪除檔案),
@@ -97,7 +97,7 @@ namespace FolderSync.Tests.Infrastructure.Synchronizers
             var files = new List<FileStatus>
             {
                 FakeFileStatus(CompareState.新增檔案),
-                FakeFileStatus(CompareState.時間不同),
+                FakeFileStatus(CompareState.內容不同),
                 FakeFileStatus(CompareState.刪除檔案),
             };
             var backups = FakeBackups();
@@ -150,7 +150,7 @@ namespace FolderSync.Tests.Infrastructure.Synchronizers
         private static IReadOnlyList<FileSnapshot> Snapshots(int count)
         {
             return Enumerable.Range(0, count)
-                .Select(i => new FileSnapshot($"file{i}.txt", $"full\\file{i}.txt", new DateTime(2023, 1, 1)))
+                .Select(i => new FileSnapshot($"file{i}.txt", $"full\\file{i}.txt", new DateTime(2023, 1, 1), 0))
                 .ToList();
         }
 

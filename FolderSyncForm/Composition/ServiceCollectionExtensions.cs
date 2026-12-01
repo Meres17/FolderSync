@@ -24,6 +24,7 @@ namespace FolderSyncForm.Composition
             services.AddSingleton(sp => new EnvironmentReport(sp.GetRequiredService<TimeProvider>()));
             services.AddSingleton<IDirectoryProbe, FileSystemDirectoryProbe>();
             services.AddSingleton<IFolderScanner, FolderScanner>();
+            services.AddSingleton<IFileHasher, Sha256FileHasher>();
             services.AddSingleton<IFileOperations, FileOperations>();
             services.AddSingleton<ISiteController, SiteController>();
             services.AddTransient<IBackupRepository, FileSystemBackupRepository>();

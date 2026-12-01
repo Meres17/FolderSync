@@ -3,24 +3,21 @@ using NSubstitute;
 namespace FolderSync.Tests.Infrastructure.Repositories
 {
     /// <summary>
-    /// 備份倉儲會以目前工作目錄為根，故切換到測試專用根目錄以隔離；同類別測試循序執行。
+    /// 備份根目錄指定為測試專用資料夾以隔離；同類別測試循序執行。
     /// </summary>
     [Collection("FileSystem")]
     public class FileSystemBackupRepositoryTests : IDisposable
     {
         private readonly string _root;
-        private readonly string _originalCurrentDir;
         private readonly string _source;
         private readonly string _dest;
 
         public FileSystemBackupRepositoryTests()
         {
-            _originalCurrentDir = Directory.GetCurrentDirectory();
             _root = Path.Combine(Path.GetTempPath(), "FolderSyncBackup_" + Guid.NewGuid().ToString("N"));
             _source = Path.Combine(_root, "src");
             _dest = Path.Combine(_root, "dst");
             Directory.CreateDirectory(_root);
-            Directory.SetCurrentDirectory(_root);
         }
 
         [Fact]
@@ -85,16 +82,15 @@ namespace FolderSync.Tests.Infrastructure.Repositories
             Assert.Equal(new[] { "20230104_120000", "20230105_120000" }, remaining);
         }
 
-        private static FileSystemBackupRepository NewRepository(int retention = 10)
+        private FileSystemBackupRepository NewRepository(int retention = 10)
         {
             var repo = Substitute.For<IAppSettingsRepository>();
             repo.Load().Returns(new AppSettings { RetentionCount = retention });
-            return new FileSystemBackupRepository(new FolderScanner(), new AppSettingsProvider(repo), TimeProvider.System);
+            return new FileSystemBackupRepository(new FolderScanner(), new AppSettingsProvider(repo), TimeProvider.System, _root);
         }
 
         public void Dispose()
         {
-            Directory.SetCurrentDirectory(_originalCurrentDir);
             try
             {
                 Directory.Delete(_root, true);

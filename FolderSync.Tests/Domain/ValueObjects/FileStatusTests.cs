@@ -4,19 +4,15 @@ namespace FolderSync.Tests.Domain.ValueObjects
     public class FileStatusTests
     {
         [Theory]
-        [InlineData(null, null, CompareState.不存在)]
-        [InlineData(null, "2023-10-01", CompareState.刪除檔案)]
-        [InlineData("2023-10-01", null, CompareState.新增檔案)]
-        [InlineData("2023-10-01", "2023-10-01", CompareState.時間相同)]
-        [InlineData("2023-10-01", "2023-10-02", CompareState.時間不同)]
-        public void GetState_測試不同的時間組合(string? sourceTimeStr, string? destTimeStr, CompareState expect)
+        [InlineData(null, null, false, CompareState.不存在)]
+        [InlineData(null, "dest/a.txt", false, CompareState.刪除檔案)]
+        [InlineData("source/a.txt", null, false, CompareState.新增檔案)]
+        [InlineData("source/a.txt", "dest/a.txt", true, CompareState.內容相同)]
+        [InlineData("source/a.txt", "dest/a.txt", false, CompareState.內容不同)]
+        public void GetState_依兩側是否存在與內容是否相同判斷(string? sourcePath, string? destPath, bool sameContent, CompareState expect)
         {
-            // Arrange
-            DateTime? sourceTime = ToDateTime(sourceTimeStr);
-            DateTime? destTime = ToDateTime(destTimeStr);
-
             // Act
-            var result = FileStatus.GetState(sourceTime, destTime);
+            var result = FileStatus.GetState(sourcePath, destPath, sameContent);
 
             // Assert
             Assert.Equal(expect, result);
@@ -28,20 +24,13 @@ namespace FolderSync.Tests.Domain.ValueObjects
         public void PathOf_回傳對應側的路徑(FileSide side, string expected)
         {
             // Arrange
-            var sut = new FileStatus("test.txt", "source/test.txt", null, "dest/test.txt", null);
+            var sut = new FileStatus("test.txt", "source/test.txt", null, "dest/test.txt", null, sameContent: false);
 
             // Act
             var result = sut.PathOf(side);
 
             // Assert
             Assert.Equal(expected, result);
-        }
-
-        private static DateTime? ToDateTime(string? sourceTimeStr)
-        {
-            return string.IsNullOrEmpty(sourceTimeStr)
-                ? null
-                : DateTime.Parse(sourceTimeStr);
         }
     }
 }

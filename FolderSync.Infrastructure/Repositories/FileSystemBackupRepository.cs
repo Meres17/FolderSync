@@ -8,12 +8,15 @@ namespace FolderSync.Infrastructure.Repositories
         private readonly IFolderScanner _scanner;
         private readonly AppSettingsProvider _settings;
         private readonly TimeProvider _clock;
+        private readonly string _baseDir;
 
-        public FileSystemBackupRepository(IFolderScanner scanner, AppSettingsProvider settings, TimeProvider clock)
+        /// <param name="baseDir">備份根目錄所在位置，預設為執行檔所在目錄（不受呼叫端工作目錄影響）。</param>
+        public FileSystemBackupRepository(IFolderScanner scanner, AppSettingsProvider settings, TimeProvider clock, string? baseDir = null)
         {
             _scanner = scanner ?? throw new ArgumentNullException(nameof(scanner));
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+            _baseDir = baseDir ?? AppContext.BaseDirectory;
         }
 
         public string CreateBackupDirectory(string sourceDir, string destDir)
@@ -76,12 +79,11 @@ namespace FolderSync.Infrastructure.Repositories
                 .Where(x => DateTime.TryParseExact(Path.GetFileName(x), Format, null, DateTimeStyles.None, out _));
         }
 
-        private static string GetBackupRoot(string sourceDir, string destDir)
+        private string GetBackupRoot(string sourceDir, string destDir)
         {
-            var current = Directory.GetCurrentDirectory();
             var sourceName = Path.GetFileName(sourceDir);
             var destName = Path.GetFileName(destDir);
-            var result = Path.Combine(current, "Backup", $"{sourceName}_{destName}");
+            var result = Path.Combine(_baseDir, "Backup", $"{sourceName}_{destName}");
             if (!Directory.Exists(result))
             {
                 Directory.CreateDirectory(result);
