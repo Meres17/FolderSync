@@ -31,8 +31,8 @@
         <DataGrid.Columns>
           <DataGridTextColumn Header="狀態" Binding="{Binding 狀態}" Width="90" />
           <DataGridTextColumn Header="相對路徑" Binding="{Binding 相對路徑}" Width="*" MinWidth="200" />
-          <DataGridTextColumn Header="來源時間" Binding="{Binding 來源時間, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" Width="125" />
-          <DataGridTextColumn Header="目標時間" Binding="{Binding 目標時間, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" Width="125" />
+          <DataGridTextColumn Header="來源時間" Binding="{Binding 來源時間, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" Width="Auto" />
+          <DataGridTextColumn Header="目標時間" Binding="{Binding 目標時間, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" Width="Auto" />
         </DataGrid.Columns>
       </DataGrid>
       <DataGrid x:Name="gvBackup" x:DataType="vo:BackupFolder" IsVisible="False">
