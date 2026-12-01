@@ -1,0 +1,129 @@
+﻿using FolderSyncCli.Commands;
+
+namespace FolderSync.Tests.Cli
+{
+    public class CliOptionsTests
+    {
+        private const string Src = @"C:\deploy\src";
+        private const string Dst = @"C:\deploy\dst";
+
+        [Fact]
+        public void Parse_只給必要參數_套用預設值()
+        {
+            // arrange
+            var args = new[] { "apply", "--src", Src, "--dest", Dst };
+
+            // act
+            var result = CliOptions.Parse(args);
+
+            // assert
+            Assert.Equal(new CliOptions(CliCommand.Apply, Src, Dst, SyncMode.資料夾, false, CliOptions.LatestBackup, null), result);
+        }
+
+        [Fact]
+        public void Parse_指令與參數不分大小寫_mode_site_對應站台()
+        {
+            // arrange
+            var args = new[] { "APPLY", "--SRC", Src, "--Dest", Dst, "--mode", "Site", "--no-delete" };
+
+            // act
+            var result = CliOptions.Parse(args);
+
+            // assert
+            Assert.Equal(CliCommand.Apply, result.Command);
+            Assert.Equal(SyncMode.站台, result.Mode);
+            Assert.True(result.NoDelete);
+        }
+
+        [Fact]
+        public void Parse_rollback指定備份名稱_保留名稱()
+        {
+            // arrange
+            var args = new[] { "rollback", "--src", Src, "--dest", Dst, "--backup", "20261201_101537" };
+
+            // act
+            var result = CliOptions.Parse(args);
+
+            // assert
+            Assert.Equal("20261201_101537", result.Backup);
+        }
+
+        [Fact]
+        public void Parse_路徑結尾斜線與相對路徑_轉成完整路徑並去掉結尾斜線()
+        {
+            // arrange
+            var args = new[] { "plan", "--src", @"C:\deploy\src\", "--dest", "dst" };
+
+            // act
+            var result = CliOptions.Parse(args);
+
+            // assert
+            Assert.Equal(Src, result.Source);
+            Assert.Equal(Path.GetFullPath("dst"), result.Dest);
+        }
+
+        [Theory]
+        [InlineData(new string[0], "缺少指令（plan／apply／rollback）")]
+        [InlineData(new[] { "deploy" }, "不認得的指令：deploy")]
+        [InlineData(new[] { "plan", "--src", Src }, "缺少必要參數：--dest")]
+        [InlineData(new[] { "plan", "--src", Src, "--dest", Dst, "--mode", "site" }, "此指令不支援參數：--mode")]
+        [InlineData(new[] { "apply", "--src", Src, "--dest", Dst, "--backup", "x" }, "此指令不支援參數：--backup")]
+        [InlineData(new[] { "rollback", "--src", Src, "--dest", Dst, "--no-delete" }, "此指令不支援參數：--no-delete")]
+        [InlineData(new[] { "plan", "--src", Src, "--src", Src, "--dest", Dst }, "參數重複：--src")]
+        [InlineData(new[] { "plan", "--src", "--dest", Dst }, "參數缺少值：--src")]
+        [InlineData(new[] { "plan", "--src", Src, "--dest" }, "參數缺少值：--dest")]
+        [InlineData(new[] { "apply", "--src", Src, "--dest", Dst, "--mode", "web" }, "--mode 只接受 folder 或 site：web")]
+        public void Parse_參數不合法_拋出CliArgumentException並說明原因(string[] args, string expected)
+        {
+            // act
+            var ex = Assert.Throws<CliArgumentException>(() => CliOptions.Parse(args));
+
+            // assert
+            Assert.Equal(expected, ex.Message);
+        }
+
+        [Fact]
+        public void Parse_config檔案不存在_拋出CliArgumentException()
+        {
+            // arrange
+            var missing = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".json");
+            var args = new[] { "plan", "--src", Src, "--dest", Dst, "--config", missing };
+
+            // act
+            var ex = Assert.Throws<CliArgumentException>(() => CliOptions.Parse(args));
+
+            // assert
+            Assert.Equal($"找不到設定檔：{missing}", ex.Message);
+        }
+
+        [Fact]
+        public void Parse_config檔案存在_回傳完整路徑()
+        {
+            // arrange
+            var config = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".json");
+            File.WriteAllText(config, "{}");
+            var args = new[] { "plan", "--src", Src, "--dest", Dst, "--config", config };
+
+            // act
+            var result = CliOptions.Parse(args);
+
+            // assert
+            Assert.Equal(config, result.ConfigPath);
+        }
+
+        [Theory]
+        [InlineData("help", true)]
+        [InlineData("--help", true)]
+        [InlineData("-h", true)]
+        [InlineData("/?", true)]
+        [InlineData("plan", false)]
+        public void IsHelp_依參數判斷是否為說明(string arg, bool expected)
+        {
+            // act
+            var result = CliOptions.IsHelp(arg);
+
+            // assert
+            Assert.Equal(expected, result);
+        }
+    }
+}
