@@ -16,27 +16,39 @@ namespace FolderSync.Domain.Services
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         }
 
-        public List<FileStatus> GetDiff(string sourceDir, string destDir)
+        public List<FileStatus> GetDiff(string sourceDir, string destDir, IProgress<SyncProgress>? progress = null)
         {
-            var source = _scanner.Scan(sourceDir);
-            var dest = _scanner.Scan(destDir);
-            var ignore = IgnorePolicy.From(_settings.Current);
-            return _comparer.Compare(source, dest, ignore);
+            var (source, dest) = Scan(sourceDir, destDir, progress);
+            var counter = CompareCounter(source, dest, progress);
+            return _comparer.Compare(source, dest, IgnorePolicy.From(_settings.Current), counter.Increment);
         }
 
         /// <summary>
-        /// 只掃描一次，同時產出要同步的變更與因忽略規則而略過的差異。
+        /// 只掃描一次，同時產出要同步的變更與因忽略規則而略過的差異；兩者共用同一個比對進度。
         /// </summary>
-        public UpdatePlan GetPlan(string sourceDir, string destDir)
+        public UpdatePlan GetPlan(string sourceDir, string destDir, IProgress<SyncProgress>? progress = null)
         {
-            var source = _scanner.Scan(sourceDir);
-            var dest = _scanner.Scan(destDir);
+            var (source, dest) = Scan(sourceDir, destDir, progress);
+            var counter = CompareCounter(source, dest, progress);
             var ignore = IgnorePolicy.From(_settings.Current);
             return new UpdatePlan(
                 sourceDir,
                 destDir,
-                _comparer.Compare(source, dest, ignore),
-                _comparer.CompareIgnored(source, dest, ignore));
+                _comparer.Compare(source, dest, ignore, counter.Increment),
+                _comparer.CompareIgnored(source, dest, ignore, counter.Increment));
+        }
+
+        private (IReadOnlyList<FileSnapshot> Source, IReadOnlyList<FileSnapshot> Dest) Scan(string sourceDir, string destDir, IProgress<SyncProgress>? progress)
+        {
+            progress?.Report(new SyncProgress("掃描中…", 0, 0));
+            return (_scanner.Scan(sourceDir), _scanner.Scan(destDir));
+        }
+
+        // 總數＝兩側相對路徑的聯集，即比對時會逐一處理的檔案數（含符合忽略規則者）。
+        private static ProgressCounter CompareCounter(IReadOnlyList<FileSnapshot> source, IReadOnlyList<FileSnapshot> dest, IProgress<SyncProgress>? progress)
+        {
+            var total = source.Select(x => x.相對路徑).Union(dest.Select(x => x.相對路徑)).Count();
+            return new ProgressCounter("比對", total, progress);
         }
     }
 }

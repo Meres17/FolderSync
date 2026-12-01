@@ -91,20 +91,17 @@ namespace FolderSyncApp.Views
             {
                 string source = _source, dest = _dest;
                 SyncMode mode = _mode;
-                ShowStatus("掃描中…");
-                var plan = await Task.Run(() => _service.PrepareUpdate(source, dest));
-                if (await ConfirmOverwriteAsync(plan, mode) == false)
-                {
-                    ShowStatus("");
-                    return;
-                }
-
                 // Progress 在 UI 執行緒建立，回報會自動切回 UI 執行緒更新狀態列。
-                var progress = new Progress<SyncProgress>(p => ShowStatus(p.ToString()));
+                var progress = StatusProgress();
+                var plan = await Task.Run(() => _service.PrepareUpdate(source, dest, progress));
+                ShowStatus("");
+                if (await ConfirmOverwriteAsync(plan, mode) == false)
+                    return;
+
                 await Task.Run(() => _service.ApplyAsync(plan, mode, progress));
-                ShowStatus($"{mode}更新完成：{plan.變更.Count} 個檔案");
                 await Dialog.Alert(this, $"{mode}更新成功");
                 await ShowCompareListAsync();
+                ShowStatus($"{mode}更新完成：{plan.變更.Count} 個檔案");
             }
             catch (Exception ex)
             {
@@ -120,6 +117,11 @@ namespace FolderSyncApp.Views
         private void ShowStatus(string text)
         {
             lblStatus.Text = text;
+        }
+
+        private Progress<SyncProgress> StatusProgress()
+        {
+            return new Progress<SyncProgress>(p => ShowStatus(p.ToString()));
         }
 
         // 更新前列出「有差異但符合忽略規則」的檔案，讓使用者做最終確認。
@@ -237,13 +239,18 @@ namespace FolderSyncApp.Views
         private async Task ShowCompareListAsync()
         {
             string source = _source, dest = _dest;
+            var progress = StatusProgress();
             try
             {
-                ShowList(gvDiff, await Task.Run(() => _service.GetDiffFiles(source, dest)));
+                ShowList(gvDiff, await Task.Run(() => _service.GetDiffFiles(source, dest, progress)));
             }
             catch (Exception ex)
             {
                 await Dialog.Error(this, ex);
+            }
+            finally
+            {
+                ShowStatus("");
             }
         }
 

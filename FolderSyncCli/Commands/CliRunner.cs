@@ -69,7 +69,7 @@
 
         private UpdatePlan Scan(CliOptions options)
         {
-            var plan = _service.ScanPlan(options.Source, options.Dest);
+            var plan = _service.ScanPlan(options.Source, options.Dest, new ConsoleProgress(_output));
             return options.NoDelete ? plan.WithoutDeletes() : plan;
         }
 

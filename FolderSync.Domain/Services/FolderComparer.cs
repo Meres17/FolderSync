@@ -14,12 +14,14 @@
             _hasher = hasher ?? throw new ArgumentNullException(nameof(hasher));
         }
 
+        /// <param name="onFileDone">每比對完一個檔案呼叫一次，供回報進度；可能從多個執行緒同時呼叫。</param>
         public List<FileStatus> Compare(
             IEnumerable<FileSnapshot> source,
             IEnumerable<FileSnapshot> dest,
-            IgnorePolicy ignore)
+            IgnorePolicy ignore,
+            Action? onFileDone = null)
         {
-            return Diff(source, dest, path => ignore.ShouldIgnore(path) == false);
+            return Diff(source, dest, path => ignore.ShouldIgnore(path) == false, onFileDone);
         }
 
         /// <summary>
@@ -28,15 +30,17 @@
         public List<FileStatus> CompareIgnored(
             IEnumerable<FileSnapshot> source,
             IEnumerable<FileSnapshot> dest,
-            IgnorePolicy ignore)
+            IgnorePolicy ignore,
+            Action? onFileDone = null)
         {
-            return Diff(source, dest, ignore.ShouldIgnore);
+            return Diff(source, dest, ignore.ShouldIgnore, onFileDone);
         }
 
         private List<FileStatus> Diff(
             IEnumerable<FileSnapshot> source,
             IEnumerable<FileSnapshot> dest,
-            Func<string, bool> include)
+            Func<string, bool> include,
+            Action? onFileDone)
         {
             var sourceMap = ToMap(source, include);
             var destMap = ToMap(dest, include);
@@ -57,7 +61,7 @@
             return pairs
                 .AsParallel()
                 .WithDegreeOfParallelism(HashParallelism)
-                .Select(x => CreateFileStatus(x.Path, x.Source, x.Dest))
+                .Select(x => CreateFileStatus(x.Path, x.Source, x.Dest, onFileDone))
                 .Where(x => x.狀態 != CompareState.內容相同)
                 .OrderBy(x => x.狀態)
                 .ThenBy(x => x.相對路徑)
@@ -71,13 +75,15 @@
                 .ToDictionary(x => x.相對路徑);
         }
 
-        private FileStatus CreateFileStatus(string relativePath, FileSnapshot? source, FileSnapshot? dest)
+        private FileStatus CreateFileStatus(string relativePath, FileSnapshot? source, FileSnapshot? dest, Action? onFileDone)
         {
-            return new FileStatus(
+            var result = new FileStatus(
                 relativePath,
                 source?.完整路徑, source?.最後修改時間,
                 dest?.完整路徑, dest?.最後修改時間,
                 SameContent(source, dest));
+            onFileDone?.Invoke();
+            return result;
         }
 
         private bool SameContent(FileSnapshot? source, FileSnapshot? dest)

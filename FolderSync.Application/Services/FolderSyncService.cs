@@ -22,17 +22,17 @@ namespace FolderSync.Application.Services
             return _sync.Modes;
         }
 
-        public List<FileStatus> GetDiffFiles(string sourceDir, string destDir)
+        public List<FileStatus> GetDiffFiles(string sourceDir, string destDir, IProgress<SyncProgress>? progress = null)
         {
-            return _diff.GetDiff(RequireExisting(sourceDir, Source), RequireExisting(destDir, Dest));
+            return _diff.GetDiff(RequireExisting(sourceDir, Source), RequireExisting(destDir, Dest), progress);
         }
 
         /// <summary>
         /// 掃描一次產生更新計畫（含略過清單）供確認；沒有變更時直接擋下，不必進確認視窗。
         /// </summary>
-        public UpdatePlan PrepareUpdate(string sourceDir, string destDir)
+        public UpdatePlan PrepareUpdate(string sourceDir, string destDir, IProgress<SyncProgress>? progress = null)
         {
-            var plan = ScanPlan(sourceDir, destDir);
+            var plan = ScanPlan(sourceDir, destDir, progress);
             if (plan.變更.Count == 0)
             {
                 throw new DomainException("沒有需要更新的檔案");
@@ -44,9 +44,9 @@ namespace FolderSync.Application.Services
         /// <summary>
         /// 掃描一次產生更新計畫；沒有變更也照常回傳，由不經確認視窗的呼叫端（CLI）自行判斷。
         /// </summary>
-        public UpdatePlan ScanPlan(string sourceDir, string destDir)
+        public UpdatePlan ScanPlan(string sourceDir, string destDir, IProgress<SyncProgress>? progress = null)
         {
-            return _diff.GetPlan(RequireExisting(sourceDir, Source), RequireExisting(destDir, Dest));
+            return _diff.GetPlan(RequireExisting(sourceDir, Source), RequireExisting(destDir, Dest), progress);
         }
 
         /// <summary>
