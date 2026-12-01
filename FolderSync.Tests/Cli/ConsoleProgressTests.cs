@@ -9,7 +9,7 @@ namespace FolderSync.Tests.Cli
         {
             // arrange
             var output = new StringWriter();
-            var sut = new ConsoleProgress(output);
+            using var sut = new ConsoleProgress(output);
 
             // act
             sut.Report(new SyncProgress("比對", 0, 100));
@@ -23,7 +23,7 @@ namespace FolderSync.Tests.Cli
         {
             // arrange
             var output = new StringWriter();
-            var sut = new ConsoleProgress(output);
+            using var sut = new ConsoleProgress(output);
 
             // act
             sut.Report(new SyncProgress("比對", 0, 100));
@@ -38,7 +38,7 @@ namespace FolderSync.Tests.Cli
         {
             // arrange
             var output = new StringWriter();
-            var sut = new ConsoleProgress(output);
+            using var sut = new ConsoleProgress(output);
 
             // act
             sut.Report(new SyncProgress("更新", 0, 1000));
@@ -53,7 +53,7 @@ namespace FolderSync.Tests.Cli
         {
             // arrange
             var output = new StringWriter();
-            var sut = new ConsoleProgress(output);
+            using var sut = new ConsoleProgress(output);
 
             // act
             sut.Report(new SyncProgress("比對", 50, 100));
@@ -68,7 +68,7 @@ namespace FolderSync.Tests.Cli
         {
             // arrange
             var output = new StringWriter();
-            var sut = new ConsoleProgress(output);
+            using var sut = new ConsoleProgress(output);
 
             // act
             sut.Report(new SyncProgress("備份", 95, 100));
@@ -83,7 +83,7 @@ namespace FolderSync.Tests.Cli
         {
             // arrange
             var output = new StringWriter();
-            var sut = new ConsoleProgress(output);
+            using var sut = new ConsoleProgress(output);
 
             // act
             sut.Report(new SyncProgress("比對", 100, 100));
@@ -98,7 +98,7 @@ namespace FolderSync.Tests.Cli
         {
             // arrange
             var output = new StringWriter();
-            var sut = new ConsoleProgress(output);
+            using var sut = new ConsoleProgress(output);
 
             // act
             sut.Report(new SyncProgress("掃描中…", 0, 0));

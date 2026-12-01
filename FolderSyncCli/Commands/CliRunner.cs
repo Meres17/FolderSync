@@ -18,13 +18,15 @@
 
         public async Task<int> RunAsync(CliOptions options)
         {
+            // 整個指令共用一個進度輸出，心跳計時器在指令結束時一併停止。
+            using var progress = new ConsoleProgress(_output);
             try
             {
                 return options.Command switch
                 {
-                    CliCommand.Plan => Plan(options),
-                    CliCommand.Apply => await ApplyAsync(options),
-                    CliCommand.Rollback => await RollbackAsync(options),
+                    CliCommand.Plan => Plan(options, progress),
+                    CliCommand.Apply => await ApplyAsync(options, progress),
+                    CliCommand.Rollback => await RollbackAsync(options, progress),
                     _ => throw new NotSupportedException($"不支援的指令：{options.Command}"),
                 };
             }
@@ -40,36 +42,36 @@
             }
         }
 
-        private int Plan(CliOptions options)
+        private int Plan(CliOptions options, ConsoleProgress progress)
         {
-            WritePlan(Scan(options));
+            WritePlan(Scan(options, progress));
             return ExitCode.Success;
         }
 
-        private async Task<int> ApplyAsync(CliOptions options)
+        private async Task<int> ApplyAsync(CliOptions options, ConsoleProgress progress)
         {
-            var plan = Scan(options);
+            var plan = Scan(options, progress);
             WritePlan(plan);
             if (plan.變更.Count == 0)
                 return ExitCode.Success;
 
-            await _service.ApplyAsync(plan, options.Mode, new ConsoleProgress(_output));
+            await _service.ApplyAsync(plan, options.Mode, progress);
             _output.WriteLine($"更新完成：{plan.目標}");
             return ExitCode.Success;
         }
 
-        private async Task<int> RollbackAsync(CliOptions options)
+        private async Task<int> RollbackAsync(CliOptions options, ConsoleProgress progress)
         {
             var backup = SelectBackup(_service.GetBackupFolders(options.Source, options.Dest), options.Backup);
             _output.WriteLine($"還原備份：{backup.備份名稱}");
-            await _service.RollbackAsync(new[] { backup }, options.Dest, options.Mode, new ConsoleProgress(_output));
+            await _service.RollbackAsync(new[] { backup }, options.Dest, options.Mode, progress);
             _output.WriteLine($"還原完成：{options.Dest}");
             return ExitCode.Success;
         }
 
-        private UpdatePlan Scan(CliOptions options)
+        private UpdatePlan Scan(CliOptions options, ConsoleProgress progress)
         {
-            var plan = _service.ScanPlan(options.Source, options.Dest, new ConsoleProgress(_output));
+            var plan = _service.ScanPlan(options.Source, options.Dest, progress);
             return options.NoDelete ? plan.WithoutDeletes() : plan;
         }
 
