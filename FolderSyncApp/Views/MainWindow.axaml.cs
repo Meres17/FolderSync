@@ -185,12 +185,12 @@ namespace FolderSyncApp.Views
             UpdateBackupActions();
         }
 
-        // 還原、刪除只作用在備份紀錄清單選取的項目；沒顯示備份紀錄或沒選取時變灰，不用按了才跳錯。
+        // 不能按時直接變灰，不用按了才跳錯；規則見 BackupActions。
         private void UpdateBackupActions()
         {
-            var enabled = _busy == false && gvBackup.IsVisible && gvBackup.SelectedItems.Count > 0;
-            btnRestore.IsEnabled = enabled;
-            btnDeleteBackup.IsEnabled = enabled;
+            var state = BackupActions.Evaluate(_busy, gvBackup.IsVisible, gvBackup.SelectedItems.Count);
+            btnRestore.IsEnabled = state.CanRestore;
+            btnDeleteBackup.IsEnabled = state.CanDelete;
         }
 
         private void GvBackup_SelectionChanged(object? sender, SelectionChangedEventArgs e)
