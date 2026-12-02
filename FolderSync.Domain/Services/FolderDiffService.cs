@@ -44,10 +44,10 @@ namespace FolderSync.Domain.Services
             return (_scanner.Scan(sourceDir), _scanner.Scan(destDir));
         }
 
-        // 總數＝兩側相對路徑的聯集，即比對時會逐一處理的檔案數（含符合忽略規則者）。
+        // 總數＝兩側相對路徑的聯集，即比對時會逐一處理的檔案數（含符合忽略規則者）；與 FolderComparer 一樣不分大小寫。
         private static ProgressCounter CompareCounter(IReadOnlyList<FileSnapshot> source, IReadOnlyList<FileSnapshot> dest, IProgress<SyncProgress>? progress)
         {
-            var total = source.Select(x => x.相對路徑).Union(dest.Select(x => x.相對路徑)).Count();
+            var total = source.Select(x => x.相對路徑).Union(dest.Select(x => x.相對路徑), StringComparer.OrdinalIgnoreCase).Count();
             return new ProgressCounter("比對", total, progress);
         }
     }

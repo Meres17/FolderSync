@@ -82,6 +82,23 @@ namespace FolderSync.Tests.Domain.Services
             Assert.Contains(new SyncProgress("比對", 2, 2), fake.Reports);
         }
 
+        [Fact]
+        public void GetDiff_路徑只差大小寫_比對總數算同一檔案()
+        {
+            // arrange
+            var stub = Substitute.For<IFolderScanner>();
+            stub.Scan("src").Returns(new[] { Snap("SVG\\a.svg") });
+            stub.Scan("dst").Returns(new[] { Snap("svg\\a.svg") });
+            var sut = new FolderDiffService(stub, new FolderComparer(Substitute.For<IFileHasher>()), CreateSettings(new AppSettings()));
+            var fake = new RecordingProgress();
+
+            // act
+            sut.GetDiff("src", "dst", fake);
+
+            // assert
+            Assert.Contains(new SyncProgress("比對", 1, 1), fake.Reports);
+        }
+
         private static FileSnapshot Snap(string relativePath)
         {
             return new FileSnapshot(relativePath, "full\\" + relativePath, new DateTime(2023, 1, 1), 0);
