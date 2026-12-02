@@ -2,6 +2,7 @@
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
+using FolderSync.Composition;
 
 namespace FolderSyncApp.Views
 {
@@ -31,6 +32,7 @@ namespace FolderSyncApp.Views
             _settingsService = settingsService;
 
             InitializeComponent();
+            Title = $"{Title} {AppVersion.Current}";
             cbType.ItemsSource = _service.GetSyncModes().ToList();
             cbType.SelectedItem = SyncMode.站台;
             RefreshFromSettings();

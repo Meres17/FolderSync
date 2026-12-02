@@ -38,11 +38,17 @@
             共用：--config <appsettings.json 路徑>，未指定時讀執行檔旁的 appsettings.json
             plan 只列差異不動檔案；apply 預設會刪除目標多出的檔案，--no-delete 可關閉
             結束代碼：0 成功（含沒有差異）、1 執行失敗、2 參數錯誤
+            FolderSyncCli --version 只輸出版號
             """;
 
         public static bool IsHelp(string arg)
         {
             return arg is "help" or "-h" or "--help" or "/?";
+        }
+
+        public static bool IsVersion(string arg)
+        {
+            return arg is "--version" or "-v";
         }
 
         public static CliOptions Parse(IReadOnlyList<string> args)

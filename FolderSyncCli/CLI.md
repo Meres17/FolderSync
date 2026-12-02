@@ -13,7 +13,10 @@ FolderSyncCli plan     --src <來源> --dest <目標> [--no-delete] [--config <�
 FolderSyncCli apply    --src <來源> --dest <目標> [--mode folder|site] [--no-delete] [--config <路徑>]
 FolderSyncCli rollback --src <來源> --dest <目標> [--mode folder|site] [--backup latest|<備份名稱>] [--config <路徑>]
 FolderSyncCli --help
+FolderSyncCli --version
 ```
+
+`--help` 第一行會顯示版號；`--version` 只輸出版號（例 `2026.12.2.2`，格式為「年.月.日.同日第幾包」），可用來確認主機上裝的是哪一版。
 
 | 指令 | 作用 | 會改檔案 |
 |---|---|---|

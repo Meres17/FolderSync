@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using FolderSync.Composition;
 using FolderSyncCli.Composition;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -9,8 +10,15 @@ namespace FolderSyncCli
         public static async Task<int> Main(string[] args)
         {
             Console.OutputEncoding = Encoding.UTF8;
+            if (args.Length == 1 && CliOptions.IsVersion(args[0]))
+            {
+                Console.WriteLine(AppVersion.Current);
+                return ExitCode.Success;
+            }
+
             if (args.Length == 1 && CliOptions.IsHelp(args[0]))
             {
+                Console.WriteLine($"FolderSyncCli {AppVersion.Current}");
                 Console.WriteLine(CliOptions.Usage);
                 return ExitCode.Success;
             }

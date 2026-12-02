@@ -1,0 +1,10 @@
+﻿<Project>
+	<!--
+		出版版號，所有專案共用；GUI 標題列與 CLI 的 version、help 參數會顯示。
+		格式：年.月.日.同日第幾包，對應出版 tag master-full-<yyyyMMdd>[-N]（例：2026.12.2.2 ＝ master-full-20261202-2）。
+		每次出版前更新。
+	-->
+	<PropertyGroup>
+		<Version>2026.12.2.2</Version>
+	</PropertyGroup>
+</Project>
