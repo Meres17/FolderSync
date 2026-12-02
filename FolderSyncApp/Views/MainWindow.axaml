@@ -3,7 +3,7 @@
         xmlns:vo="clr-namespace:FolderSync.Domain.ValueObjects;assembly=FolderSync.Domain"
         x:Class="FolderSyncApp.Views.MainWindow"
         AutomationProperties.AutomationId="MainForm"
-        Title="資料夾比對" Width="740" Height="440" MinWidth="560" MinHeight="380"
+        Title="站台差異更新" Width="740" Height="440" MinWidth="560" MinHeight="380"
         WindowStartupLocation="CenterScreen" Closing="Window_Closing">
   <Grid Margin="12" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,*,Auto" ColumnSpacing="6" RowSpacing="8">
     <TextBlock Text="來源（新資料）" VerticalAlignment="Center" />
