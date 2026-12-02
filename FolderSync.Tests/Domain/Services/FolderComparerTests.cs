@@ -90,6 +90,23 @@ namespace FolderSync.Tests.Domain.Services
         }
 
         [Fact]
+        public void Compare_路徑只差大小寫_視為同一檔案()
+        {
+            // arrange
+            var source = new[] { Src("images\\SVG\\same.svg", "S"), Src("images\\SVG\\diff.svg", "NEW") };
+            var dest = new[] { Dst("images\\svg\\same.svg", "S"), Dst("images\\svg\\diff.svg", "OLD") };
+            var sut = CreateComparer();
+
+            // act
+            var result = sut.Compare(source, dest, NoIgnore);
+
+            // assert：不得出現新增或刪除，只剩內容不同的那一筆
+            var file = Assert.Single(result);
+            Assert.Equal("images\\SVG\\diff.svg", file.相對路徑);
+            Assert.Equal(CompareState.內容不同, file.狀態);
+        }
+
+        [Fact]
         public void CompareIgnored_只回傳符合忽略規則的差異檔案()
         {
             // arrange

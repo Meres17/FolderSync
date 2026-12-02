@@ -68,11 +68,13 @@
                 .ToList();
         }
 
+        // Windows 檔案系統不分大小寫：路徑只差大小寫（如 SVG\a.svg 與 svg\a.svg）視為同一個檔案，
+        // 否則會同時判定為新增與刪除，複製與刪除打到同一個實體檔案。
         private static Dictionary<string, FileSnapshot> ToMap(IEnumerable<FileSnapshot> snapshots, Func<string, bool> include)
         {
             return snapshots
                 .Where(x => include(x.相對路徑))
-                .ToDictionary(x => x.相對路徑);
+                .ToDictionary(x => x.相對路徑, StringComparer.OrdinalIgnoreCase);
         }
 
         private FileStatus CreateFileStatus(string relativePath, FileSnapshot? source, FileSnapshot? dest, Action? onFileDone)
