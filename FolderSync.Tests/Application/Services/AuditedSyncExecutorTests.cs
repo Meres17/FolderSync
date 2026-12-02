@@ -93,6 +93,62 @@ namespace FolderSync.Tests.Application.Services
             log.Received(1).Error(Arg.Any<string>(), Arg.Any<IOException>());
         }
 
+        [Fact]
+        public async Task ApplyAsync_資料夾模式檔案被占用_訊息提示改用站台模式()
+        {
+            // Arrange
+            var (sut, factory, _) = New();
+            var synchronizer = Substitute.For<IFolderSynchronizer>();
+            synchronizer.ApplyAsync(Arg.Any<IReadOnlyList<FileStatus>>(), Arg.Any<string>(), Arg.Any<string>())
+                .Returns(Task.FromException(new FileLockedException("dst\\a.dll")));
+            factory.Create(SyncMode.資料夾).Returns(synchronizer);
+
+            // Act
+            var ex = await Assert.ThrowsAsync<FileLockedException>(
+                () => sut.ApplyAsync(new List<FileStatus>(), Src, Dst, SyncMode.資料夾));
+
+            // Assert
+            Assert.Contains("dst\\a.dll", ex.Message);
+            Assert.Contains("請改用站台模式", ex.Message);
+        }
+
+        [Fact]
+        public async Task RollbackAsync_資料夾模式檔案被占用_訊息提示改用站台模式()
+        {
+            // Arrange
+            var (sut, factory, _) = New();
+            var synchronizer = Substitute.For<IFolderSynchronizer>();
+            synchronizer.RollbackAsync(Arg.Any<string>(), Arg.Any<string>())
+                .Returns(Task.FromException(new FileLockedException("dst\\a.dll")));
+            factory.Create(SyncMode.資料夾).Returns(synchronizer);
+
+            // Act
+            var ex = await Assert.ThrowsAsync<FileLockedException>(
+                () => sut.RollbackAsync("backupDir", Dst, SyncMode.資料夾));
+
+            // Assert
+            Assert.Contains("請改用站台模式", ex.Message);
+        }
+
+        [Fact]
+        public async Task ApplyAsync_站台模式檔案被占用_不加改用站台模式提示()
+        {
+            // Arrange
+            var (sut, factory, _) = New();
+            var synchronizer = Substitute.For<IFolderSynchronizer>();
+            synchronizer.ApplyAsync(Arg.Any<IReadOnlyList<FileStatus>>(), Arg.Any<string>(), Arg.Any<string>())
+                .Returns(Task.FromException(new FileLockedException("dst\\a.dll")));
+            factory.Create(SyncMode.站台).Returns(synchronizer);
+
+            // Act
+            var ex = await Assert.ThrowsAsync<FileLockedException>(
+                () => sut.ApplyAsync(new List<FileStatus>(), Src, Dst, SyncMode.站台));
+
+            // Assert
+            Assert.Contains("dst\\a.dll", ex.Message);
+            Assert.DoesNotContain("請改用站台模式", ex.Message);
+        }
+
         private static (AuditedSyncExecutor, IFolderSynchronizerFactory, IBackupRepository) New()
         {
             var factory = Substitute.For<IFolderSynchronizerFactory>();

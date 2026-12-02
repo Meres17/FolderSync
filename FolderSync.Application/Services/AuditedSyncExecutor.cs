@@ -5,6 +5,9 @@
     /// </summary>
     public class AuditedSyncExecutor
     {
+        // 資料夾模式不會讓站台下線，檔案被占用多半是把執行中的站台當資料夾更新。
+        private const string FolderModeLockedHint = "目標若是執行中的站台，請改用站台模式";
+
         private readonly IFolderSynchronizerFactory _factory;
         private readonly IBackupRepository _backups;
         private readonly IAuditLog _log;
@@ -29,6 +32,8 @@
             catch (Exception ex)
             {
                 _log.Error($"更新失敗：{destDir}", ex);
+                if (ex is FileLockedException locked && mode == SyncMode.資料夾)
+                    throw locked.WithHint(FolderModeLockedHint);
                 throw;
             }
         }
@@ -44,6 +49,8 @@
             catch (Exception ex)
             {
                 _log.Error($"還原失敗：{destDir}", ex);
+                if (ex is FileLockedException locked && mode == SyncMode.資料夾)
+                    throw locked.WithHint(FolderModeLockedHint);
                 throw;
             }
         }
