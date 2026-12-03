@@ -38,6 +38,23 @@ namespace FolderSync.Tests.Infrastructure.Repositories
         }
 
         [Fact]
+        public void ListBackups_多筆備份_由新到舊排序()
+        {
+            // arrange：畫面預設選第一列，第一列必須是最新的
+            var sut = NewRepository();
+            var backupRoot = Path.Combine(_root, "Backup", "src_dst");
+            Directory.CreateDirectory(Path.Combine(backupRoot, "20230102_120000"));
+            Directory.CreateDirectory(Path.Combine(backupRoot, "20230103_080000"));
+            Directory.CreateDirectory(Path.Combine(backupRoot, "20230101_235959"));
+
+            // act
+            var result = sut.ListBackups(_source, _dest);
+
+            // assert
+            Assert.Equal(new[] { "20230103_080000", "20230102_120000", "20230101_235959" }, result.Select(x => x.備份名稱));
+        }
+
+        [Fact]
         public void ReadBackup_分類資料夾不存在_回傳空清單()
         {
             // Arrange
