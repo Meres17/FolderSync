@@ -29,7 +29,9 @@ namespace FolderSync.Infrastructure.Repositories
         public IReadOnlyList<BackupFolder> ListBackups(string sourceDir, string destDir)
         {
             var root = GetBackupRoot(sourceDir, destDir);
+            // 由新到舊：畫面預設選第一列，要落在最新一筆（還原舊備份會讓站台新舊混雜）。名稱為 yyyyMMdd_HHmmss，字串排序即時間排序。
             return EnumerateBackupDirs(root)
+                .OrderByDescending(Path.GetFileName, StringComparer.Ordinal)
                 .Select(x => new BackupFolder(x))
                 .ToList();
         }
