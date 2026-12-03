@@ -8,6 +8,8 @@ namespace FolderSyncApp.Views
 {
     public partial class MainWindow : Window
     {
+        private const string SourceTitle = "新版資料夾（複製來源）";
+        private const string DestTitle = "現行資料夾（會被覆蓋）";
         private readonly FolderSyncService _service = default!;
         private readonly AppSettingsProvider _settings = default!;
         private readonly AppSettingsService _settingsService = default!;
@@ -40,14 +42,57 @@ namespace FolderSyncApp.Views
 
         private void RefreshFromSettings()
         {
-            txtSource.Text = _settings.Current.Source;
-            txtDest.Text = _settings.Current.Dest;
+            txtSource.SetPathText(_settings.Current.Source);
+            txtDest.SetPathText(_settings.Current.Dest);
+            _ = CheckFolderAsync(txtSource);
+            _ = CheckFolderAsync(txtDest);
         }
 
         // 路徑改了，清單（差異或備份紀錄）就不再對應目前路徑，清空以免還原或刪除到別組資料夾。
+        // 舊的「找不到資料夾」也不再成立，先隱藏，離開文字框時再重新檢查。
         private void TxtPath_TextChanged(object? sender, TextChangedEventArgs e)
         {
             ClearList();
+            UpdatePathLabels();
+            if (sender is TextBox txt)
+            {
+                MissingLabelOf(txt).IsVisible = false;
+            }
+        }
+
+        // 不在每次打字時檢查：網路路徑不存在時要等好幾秒，打一個字卡一次。
+        private async void TxtPath_LostFocus(object? sender, RoutedEventArgs e)
+        {
+            if (sender is TextBox txt)
+            {
+                await CheckFolderAsync(txt);
+            }
+        }
+
+        // 在背景執行緒查詢避免凍結畫面；查完時內容已被改掉就不採用這次結果。
+        // 空白不提示，由按鈕的檢查提醒「請選擇」。
+        private async Task CheckFolderAsync(TextBox txt)
+        {
+            var path = txt.Text ?? "";
+            if (string.IsNullOrWhiteSpace(path))
+                return;
+
+            var exists = await Task.Run(() => _service.FolderExists(path));
+            if (txt.Text == path)
+            {
+                MissingLabelOf(txt).IsVisible = exists == false;
+            }
+        }
+
+        private TextBlock MissingLabelOf(TextBox txt)
+        {
+            return txt == txtSource ? lblSourceMissing : lblDestMissing;
+        }
+
+        private void UpdatePathLabels()
+        {
+            lblSource.Text = PathText.Label(SourceTitle, _source);
+            lblDest.Text = PathText.Label(DestTitle, _dest);
         }
 
         private async void BtnSource_Click(object? sender, RoutedEventArgs e)
@@ -262,6 +307,7 @@ namespace FolderSyncApp.Views
             ClearList();
             grid.ItemsSource = items;
             grid.IsVisible = true;
+            lblGuide.IsVisible = false;
             if (items.Count > 0)
             {
                 grid.SelectedIndex = 0;
@@ -276,6 +322,7 @@ namespace FolderSyncApp.Views
                 grid.ItemsSource = null;
                 grid.IsVisible = false;
             }
+            lblGuide.IsVisible = true;
             UpdateBackupActions();
         }
 

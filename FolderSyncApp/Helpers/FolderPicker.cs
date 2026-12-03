@@ -18,8 +18,17 @@ namespace FolderSyncApp.Helpers
             var path = folders.FirstOrDefault()?.TryGetLocalPath();
             if (path != null)
             {
-                txt.Text = path;
+                txt.SetPathText(path);
             }
+        }
+
+        /// <summary>
+        /// 填入路徑並把游標移到最後：路徑放不下時顯示尾端，最重要的資料夾名稱在後面。
+        /// </summary>
+        public static void SetPathText(this TextBox txt, string path)
+        {
+            txt.Text = path;
+            txt.CaretIndex = path.Length;
         }
     }
 }

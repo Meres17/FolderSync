@@ -19,6 +19,19 @@ namespace FolderSync.Tests.Application.Services
             Assert.Equal(new[] { SyncMode.資料夾, SyncMode.站台 }, sut.GetSyncModes());
         }
 
+        [Theory]
+        [InlineData(Src, true)]
+        [InlineData(" src\\ ", true)]
+        [InlineData("missing", false)]
+        public void FolderExists_去掉前後空白與結尾斜線後查詢(string path, bool expected)
+        {
+            // Arrange
+            var (sut, _, _, _) = NewService(ExistOnly(Src));
+
+            // Act & Assert
+            Assert.Equal(expected, sut.FolderExists(path));
+        }
+
         [Fact]
         public void GetDiffFiles_掃描來源與目標後比對產生差異()
         {

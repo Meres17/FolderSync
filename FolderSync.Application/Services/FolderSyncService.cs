@@ -22,6 +22,14 @@ namespace FolderSync.Application.Services
             return _sync.Modes;
         }
 
+        /// <summary>
+        /// 填入路徑當下提示用：資料夾是否存在。執行作業時仍會再檢查一次（資料夾可能在之後被刪）。
+        /// </summary>
+        public bool FolderExists(string path)
+        {
+            return _directories.Exists(Path.TrimEndingDirectorySeparator(path.Trim()));
+        }
+
         public List<FileStatus> GetDiffFiles(string sourceDir, string destDir, IProgress<SyncProgress>? progress = null)
         {
             return _diff.GetDiff(RequireExisting(sourceDir, Source), RequireExisting(destDir, Dest), progress);
