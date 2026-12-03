@@ -18,7 +18,7 @@
     <StackPanel Grid.ColumnSpan="3" Spacing="4">
       <TextBlock x:Name="lblSource" Text="{x:Static h:Terms.SourceTitle}" />
       <DockPanel>
-        <Button x:Name="btnSource" DockPanel.Dock="Right" Classes="primary" Content="瀏覽…" Width="110" Height="30" Margin="6,0,0,0" Click="BtnSource_Click" />
+        <Button x:Name="btnSource" DockPanel.Dock="Right" Classes="neutral" Content="瀏覽…" Width="110" Height="30" Margin="6,0,0,0" Click="BtnSource_Click" />
         <TextBox x:Name="txtSource" PlaceholderText="{x:Static h:Terms.SourcePlaceholder}" ToolTip.Tip="{Binding $self.Text}" TextChanged="TxtPath_TextChanged" LostFocus="TxtPath_LostFocus" />
       </DockPanel>
     </StackPanel>
@@ -26,7 +26,7 @@
     <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Spacing="4">
       <TextBlock x:Name="lblDest" Classes="danger" Text="{x:Static h:Terms.DestTitle}" />
       <DockPanel>
-        <Button x:Name="btnDest" DockPanel.Dock="Right" Classes="primary" Content="瀏覽…" Width="110" Height="30" Margin="6,0,0,0" Click="BtnDest_Click" />
+        <Button x:Name="btnDest" DockPanel.Dock="Right" Classes="neutral" Content="瀏覽…" Width="110" Height="30" Margin="6,0,0,0" Click="BtnDest_Click" />
         <TextBox x:Name="txtDest" PlaceholderText="{x:Static h:Terms.DestPlaceholder}" ToolTip.Tip="{Binding $self.Text}" TextChanged="TxtPath_TextChanged" LostFocus="TxtPath_LostFocus" />
       </DockPanel>
     </StackPanel>
@@ -56,7 +56,16 @@
           </Style>
         </DataGrid.Styles>
         <DataGrid.Columns>
-          <DataGridTextColumn Header="狀態" Binding="{Binding 狀態}" Width="90" />
+          <!-- 顯示要對現行資料夾做的動作（不是比對結果），文字與顏色同更新確認視窗 -->
+          <DataGridTemplateColumn Header="動作" Width="90" SortMemberPath="狀態">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate x:DataType="vo:FileStatus">
+                <TextBlock Text="{Binding 狀態, Converter={x:Static h:ActionConverters.Text}}"
+                           Foreground="{Binding 狀態, Converter={x:Static h:ActionConverters.Brush}}"
+                           FontWeight="Bold" VerticalAlignment="Center" Margin="12,0" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
           <DataGridTextColumn Header="相對路徑" Binding="{Binding 相對路徑}" Width="*" MinWidth="200" />
           <DataGridTextColumn Header="{x:Static h:Terms.SourceTimeHeader}" Binding="{Binding 來源時間, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" Width="Auto" />
           <DataGridTextColumn Header="{x:Static h:Terms.DestTimeHeader}" Binding="{Binding 目標時間, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" Width="Auto" />
@@ -79,7 +88,7 @@
       </StackPanel>
       <StackPanel DockPanel.Dock="Bottom" Spacing="4" VerticalAlignment="Bottom">
         <Button x:Name="btnBackupList" Classes="success" Content="備份紀錄" Width="110" Height="30" Click="BtnBackupList_Click" />
-        <Button x:Name="btnRestore" Classes="danger" Content="還原備份" Width="110" Height="30" IsEnabled="False" Click="BtnRestore_Click" />
+        <Button x:Name="btnRestore" Classes="primary" Content="還原備份" Width="110" Height="30" IsEnabled="False" Click="BtnRestore_Click" />
         <!-- 與還原拉開距離，避免誤按 -->
         <Button x:Name="btnDeleteBackup" Classes="danger" Content="刪除備份" Width="110" Height="30" Margin="0,14,0,0" IsEnabled="False" Click="BtnDeleteBackup_Click" />
       </StackPanel>

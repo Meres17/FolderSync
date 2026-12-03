@@ -119,6 +119,8 @@ namespace FolderSyncApp.Views
 
         private async Task OverwriteAsync()
         {
+            // 只有套用階段失敗才會自動還原，錯誤訊息要分開說明。
+            var applying = false;
             try
             {
                 string source = _source, dest = _dest;
@@ -130,7 +132,9 @@ namespace FolderSyncApp.Views
                 if (await ConfirmOverwriteAsync(plan, mode) == false)
                     return;
 
+                applying = true;
                 await Task.Run(() => _service.ApplyAsync(plan, mode, progress));
+                applying = false;
                 await Dialog.Alert(this, $"{Terms.ModeName(mode)}完成");
                 await ShowCompareListAsync();
                 ShowStatus($"{Terms.ModeName(mode)}完成：{plan.變更.Count} 個檔案");
@@ -138,7 +142,7 @@ namespace FolderSyncApp.Views
             catch (Exception ex)
             {
                 ShowStatus("");
-                await Dialog.Error(this, ex);
+                await (applying ? Dialog.UpdateError(this, ex) : Dialog.Error(this, ex));
             }
         }
 
@@ -171,7 +175,7 @@ namespace FolderSyncApp.Views
                 string dest = _dest;
                 SyncMode mode = _mode;
                 var names = backup.備份名稱;
-                if (await Dialog.ConfirmDanger(this, BackupText.RestoreConfirm(backup, ListedBackups(), mode, dest)) == false)
+                if (await Dialog.Confirm(this, BackupText.RestoreConfirm(backup, ListedBackups(), mode, dest)) == false)
                     return;
 
                 var progress = StatusProgress();

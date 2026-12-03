@@ -1,6 +1,7 @@
 ﻿<!--
   外觀的單一來源，配色沿用 WinForms 版 FormTheme：統一字型、依角色配色的扁平按鈕、一致的輸入框與表格樣式。
-  按鈕角色以 Classes 指定：primary（選擇/儲存）、success（檢視/列表）、danger（更新/還原/刪除）、neutral（設定/取消）。
+  按鈕依按下去的後果以 Classes 指定：neutral（輔助，不動檔案：瀏覽/設定/取消）、success（只查看：預覽/備份紀錄）、
+  primary（會改動現行資料夾但可用備份復原：更新/還原/保存）、danger（不可逆：刪除備份）。紅色只留給不可逆，看到才會停下來。
 -->
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">

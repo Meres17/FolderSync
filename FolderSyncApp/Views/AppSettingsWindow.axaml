@@ -7,11 +7,11 @@
   <Grid Margin="12" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,*,*,Auto" ColumnSpacing="6" RowSpacing="8">
     <TextBlock Text="{x:Static h:Terms.DefaultSourceTitle}" VerticalAlignment="Center" />
     <TextBox x:Name="txtSource" Grid.Column="1" PlaceholderText="{x:Static h:Terms.SourcePlaceholder}" />
-    <Button x:Name="btnSource" Grid.Column="2" Classes="primary" Content="瀏覽…" Width="110" Height="30" Click="BtnSource_Click" />
+    <Button x:Name="btnSource" Grid.Column="2" Classes="neutral" Content="瀏覽…" Width="110" Height="30" Click="BtnSource_Click" />
 
     <TextBlock Grid.Row="1" Text="{x:Static h:Terms.DefaultDestTitle}" VerticalAlignment="Center" />
     <TextBox x:Name="txtDest" Grid.Row="1" Grid.Column="1" PlaceholderText="{x:Static h:Terms.DestPlaceholder}" />
-    <Button x:Name="btnDest" Grid.Row="1" Grid.Column="2" Classes="primary" Content="瀏覽…" Width="110" Height="30" Click="BtnDest_Click" />
+    <Button x:Name="btnDest" Grid.Row="1" Grid.Column="2" Classes="neutral" Content="瀏覽…" Width="110" Height="30" Click="BtnDest_Click" />
 
     <TextBlock Grid.Row="2" Text="忽略資料夾路徑" VerticalAlignment="Top" Margin="0,4,0,0" />
     <TextBox x:Name="txtIgnoreFolders" Grid.Row="2" Grid.Column="1" PlaceholderText="忽略的資料夾路徑"

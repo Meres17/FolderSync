@@ -25,15 +25,18 @@ namespace FolderSyncApp.Views
         }
 
         /// <summary>
-        /// 確認有風險的操作（還原、刪除）：說明可局部上色，「確定」改為實心紅。
+        /// 確認視窗，說明可局部上色；不可逆的操作（danger）「確定」改為實心紅。
         /// </summary>
-        public MessageDialog(IEnumerable<Inline> message)
+        public MessageDialog(IEnumerable<Inline> message, bool danger)
         {
             InitializeComponent();
             lblMessage.Inlines = new InlineCollection();
             lblMessage.Inlines.AddRange(message);
-            btnOK.Classes.Remove("primary");
-            btnOK.Classes.Add("danger");
+            if (danger)
+            {
+                btnOK.Classes.Remove("primary");
+                btnOK.Classes.Add("danger");
+            }
         }
 
         private void BtnOK_Click(object? sender, RoutedEventArgs e)

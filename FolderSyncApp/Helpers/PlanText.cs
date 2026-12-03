@@ -23,8 +23,23 @@ namespace FolderSyncApp.Helpers
             var changes = plan.變更;
             var counts = changes.Count == 0
                 ? "沒有需要更新的檔案"
-                : $"新增 {Count(changes, CompareState.新增檔案)}、刪除 {Count(changes, CompareState.刪除檔案)}、內容不同 {Count(changes, CompareState.內容不同)}";
+                : $"新增 {Count(changes, CompareState.新增檔案)}、覆蓋 {Count(changes, CompareState.內容不同)}、刪除 {Count(changes, CompareState.刪除檔案)}";
             return $"比對完成：{counts}，符合忽略規則略過 {plan.略過.Count}";
+        }
+
+        /// <summary>
+        /// 比對狀態要對現行資料夾做的動作；差異清單與確認視窗共用，同一個檔案兩處說法、顏色一致。
+        /// 刪除無法從現行資料夾直接復原（只能靠備份還原），用危險色。
+        /// </summary>
+        public static (string Text, IBrush Brush) Action(CompareState state)
+        {
+            return state switch
+            {
+                CompareState.新增檔案 => ("新增", Info),
+                CompareState.內容不同 => ("覆蓋", Muted),
+                CompareState.刪除檔案 => ("刪除", Danger),
+                _ => (state.ToString(), Muted),
+            };
         }
 
         public static IReadOnlyList<Inline> ConfirmMessage(UpdatePlan plan, SyncMode mode, AppSettings settings)
@@ -99,16 +114,10 @@ namespace FolderSyncApp.Helpers
             return plan.變更.Select(ChangeLine).ToList();
         }
 
-        // 將執行的動作；刪除無法從目標資料夾直接復原（只能靠備份還原），用危險色。
         private static ConfirmLine ChangeLine(FileStatus file)
         {
-            return file.狀態 switch
-            {
-                CompareState.新增檔案 => new ConfirmLine("[新增]", Info, file.相對路徑),
-                CompareState.內容不同 => new ConfirmLine("[覆蓋]", Muted, file.相對路徑),
-                CompareState.刪除檔案 => new ConfirmLine("[刪除]", Danger, file.相對路徑),
-                _ => new ConfirmLine($"[{file.狀態}]", Muted, file.相對路徑),
-            };
+            var (text, brush) = Action(file.狀態);
+            return new ConfirmLine($"[{text}]", brush, file.相對路徑);
         }
 
         // 顯示略過後實際的處理結果，避免比對狀態（如「刪除檔案」）被誤讀成將執行的動作。

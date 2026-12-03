@@ -17,7 +17,7 @@ namespace FolderSync.Tests.App
             var result = PlanText.Summary(plan);
 
             // assert
-            Assert.Equal("比對完成：新增 1、刪除 2、內容不同 3，符合忽略規則略過 4", result);
+            Assert.Equal("比對完成：新增 1、覆蓋 3、刪除 2，符合忽略規則略過 4", result);
         }
 
         [Fact]
@@ -93,6 +93,32 @@ namespace FolderSync.Tests.App
 
             // assert
             Assert.Equal(3, result.Select(x => x.TagBrush).Distinct().Count());
+        }
+
+        [Theory]
+        [InlineData(CompareState.新增檔案, "新增")]
+        [InlineData(CompareState.內容不同, "覆蓋")]
+        [InlineData(CompareState.刪除檔案, "刪除")]
+        public void Action_差異清單與確認視窗用同一組文字與顏色(CompareState state, string expected)
+        {
+            // arrange
+            var plan = CreatePlan(new[] { Of(state) }, Array.Empty<FileStatus>());
+
+            // act
+            var result = PlanText.Action(state);
+            var line = Assert.Single(PlanText.ChangeLines(plan));
+
+            // assert
+            Assert.Equal(expected, result.Text);
+            Assert.Equal($"[{expected}]", line.Tag);
+            Assert.Same(result.Brush, line.TagBrush);
+        }
+
+        [Fact]
+        public void Action_刪除_用危險色()
+        {
+            // act & assert
+            Assert.Same(TextColors.Danger, PlanText.Action(CompareState.刪除檔案).Brush);
         }
 
         [Fact]
@@ -179,6 +205,16 @@ namespace FolderSync.Tests.App
         private static UpdatePlan CreatePlan(FileStatus[] changes, FileStatus[] skipped)
         {
             return new UpdatePlan("src", "dst", changes, skipped);
+        }
+
+        private static FileStatus Of(CompareState state)
+        {
+            return state switch
+            {
+                CompareState.新增檔案 => Added("a.txt"),
+                CompareState.刪除檔案 => Deleted("a.txt"),
+                _ => Changed("a.txt"),
+            };
         }
 
         private static FileStatus Added(string path)
