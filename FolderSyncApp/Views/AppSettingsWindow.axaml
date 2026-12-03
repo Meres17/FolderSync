@@ -1,16 +1,17 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:h="using:FolderSyncApp.Helpers"
         x:Class="FolderSyncApp.Views.AppSettingsWindow"
         Title="設定檔調整" Width="876" Height="450" MinWidth="600" MinHeight="420"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <Grid Margin="12" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,*,*,Auto" ColumnSpacing="6" RowSpacing="8">
-    <TextBlock Text="預設來源（新資料）" VerticalAlignment="Center" />
-    <TextBox x:Name="txtSource" Grid.Column="1" PlaceholderText="新檔案 的資料夾路徑" />
-    <Button x:Name="btnSource" Grid.Column="2" Classes="primary" Content="選擇來源" Width="110" Height="30" Click="BtnSource_Click" />
+    <TextBlock Text="{x:Static h:Terms.DefaultSourceTitle}" VerticalAlignment="Center" />
+    <TextBox x:Name="txtSource" Grid.Column="1" PlaceholderText="{x:Static h:Terms.SourcePlaceholder}" />
+    <Button x:Name="btnSource" Grid.Column="2" Classes="primary" Content="瀏覽…" Width="110" Height="30" Click="BtnSource_Click" />
 
-    <TextBlock Grid.Row="1" Text="預設目標（被更新）" VerticalAlignment="Center" />
-    <TextBox x:Name="txtDest" Grid.Row="1" Grid.Column="1" PlaceholderText="被覆蓋 的資料夾路徑" />
-    <Button x:Name="btnDest" Grid.Row="1" Grid.Column="2" Classes="primary" Content="選擇目標" Width="110" Height="30" Click="BtnDest_Click" />
+    <TextBlock Grid.Row="1" Text="{x:Static h:Terms.DefaultDestTitle}" VerticalAlignment="Center" />
+    <TextBox x:Name="txtDest" Grid.Row="1" Grid.Column="1" PlaceholderText="{x:Static h:Terms.DestPlaceholder}" />
+    <Button x:Name="btnDest" Grid.Row="1" Grid.Column="2" Classes="primary" Content="瀏覽…" Width="110" Height="30" Click="BtnDest_Click" />
 
     <TextBlock Grid.Row="2" Text="忽略資料夾路徑" VerticalAlignment="Top" Margin="0,4,0,0" />
     <TextBox x:Name="txtIgnoreFolders" Grid.Row="2" Grid.Column="1" PlaceholderText="忽略的資料夾路徑"

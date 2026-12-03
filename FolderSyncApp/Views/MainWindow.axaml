@@ -1,6 +1,7 @@
 ﻿<Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vo="clr-namespace:FolderSync.Domain.ValueObjects;assembly=FolderSync.Domain"
+        xmlns:h="using:FolderSyncApp.Helpers"
         x:Class="FolderSyncApp.Views.MainWindow"
         AutomationProperties.AutomationId="MainForm"
         Title="站台差異更新" Width="740" Height="440" MinWidth="560" MinHeight="380"
@@ -12,33 +13,21 @@
         <Setter Property="Foreground" Value="#C92A2A" />
         <Setter Property="FontWeight" Value="Bold" />
       </Style>
-      <!-- 填入的資料夾不存在時接在標籤後面提醒，不必等按了按鈕才跳錯 -->
-      <Style Selector="TextBlock.missing">
-        <Setter Property="Foreground" Value="#D9480F" />
-        <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="Margin" Value="12,0,0,0" />
-      </Style>
     </Grid.Styles>
     <!-- 標籤放在文字框上方，文字框才能拉滿整行容納長路徑；滑鼠停留顯示完整路徑 -->
     <StackPanel Grid.ColumnSpan="3" Spacing="4">
-      <StackPanel Orientation="Horizontal">
-        <TextBlock x:Name="lblSource" Text="新版資料夾（複製來源）" />
-        <TextBlock x:Name="lblSourceMissing" Classes="missing" Text="⚠ 找不到此資料夾" IsVisible="False" />
-      </StackPanel>
+      <TextBlock x:Name="lblSource" Text="{x:Static h:Terms.SourceTitle}" />
       <DockPanel>
         <Button x:Name="btnSource" DockPanel.Dock="Right" Classes="primary" Content="瀏覽…" Width="110" Height="30" Margin="6,0,0,0" Click="BtnSource_Click" />
-        <TextBox x:Name="txtSource" PlaceholderText="新版程式解壓後的資料夾" ToolTip.Tip="{Binding $self.Text}" TextChanged="TxtPath_TextChanged" LostFocus="TxtPath_LostFocus" />
+        <TextBox x:Name="txtSource" PlaceholderText="{x:Static h:Terms.SourcePlaceholder}" ToolTip.Tip="{Binding $self.Text}" TextChanged="TxtPath_TextChanged" LostFocus="TxtPath_LostFocus" />
       </DockPanel>
     </StackPanel>
 
     <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Spacing="4">
-      <StackPanel Orientation="Horizontal">
-        <TextBlock x:Name="lblDest" Classes="danger" Text="現行資料夾（會被覆蓋）" />
-        <TextBlock x:Name="lblDestMissing" Classes="missing" Text="⚠ 找不到此資料夾" IsVisible="False" />
-      </StackPanel>
+      <TextBlock x:Name="lblDest" Classes="danger" Text="{x:Static h:Terms.DestTitle}" />
       <DockPanel>
         <Button x:Name="btnDest" DockPanel.Dock="Right" Classes="primary" Content="瀏覽…" Width="110" Height="30" Margin="6,0,0,0" Click="BtnDest_Click" />
-        <TextBox x:Name="txtDest" PlaceholderText="目前正在使用的資料夾，檔案會被覆蓋或刪除" ToolTip.Tip="{Binding $self.Text}" TextChanged="TxtPath_TextChanged" LostFocus="TxtPath_LostFocus" />
+        <TextBox x:Name="txtDest" PlaceholderText="{x:Static h:Terms.DestPlaceholder}" ToolTip.Tip="{Binding $self.Text}" TextChanged="TxtPath_TextChanged" LostFocus="TxtPath_LostFocus" />
       </DockPanel>
     </StackPanel>
 
@@ -53,13 +42,13 @@
       </Panel.Styles>
       <!-- 兩個表格都沒顯示時（剛開啟、改了路徑）給操作步驟，第一次用的人知道先按哪個 -->
       <TextBlock x:Name="lblGuide" Classes="guide" TextWrapping="Wrap"
-                 Text="操作步驟&#10;1. 確認上方「新版資料夾」與「現行資料夾」&#10;2. 按「① 預覽差異」檢查要變更的檔案&#10;3. 按「② 更新」，在確認視窗核對路徑與檔案後執行&#10;更新前會自動備份，出問題可用「備份紀錄」→「還原備份」" />
+                 Text="{x:Static h:Terms.Guide}" />
       <!-- 完整路徑＝上方資料夾＋相對路徑，不另佔欄位，滑鼠停在列上時以提示顯示；時間只供參考（判斷看內容），放最後 -->
       <DataGrid x:Name="gvDiff" x:DataType="vo:FileStatus" IsVisible="False">
         <DataGrid.Styles>
           <Style Selector="DataGridRow" x:DataType="vo:FileStatus">
             <Setter Property="ToolTip.Tip">
-              <MultiBinding StringFormat="來源：{0}&#10;目標：{1}">
+              <MultiBinding StringFormat="{x:Static h:Terms.DiffRowTip}">
                 <Binding Path="來源路徑" TargetNullValue="（無）" />
                 <Binding Path="目標路徑" TargetNullValue="（無）" />
               </MultiBinding>
@@ -69,8 +58,8 @@
         <DataGrid.Columns>
           <DataGridTextColumn Header="狀態" Binding="{Binding 狀態}" Width="90" />
           <DataGridTextColumn Header="相對路徑" Binding="{Binding 相對路徑}" Width="*" MinWidth="200" />
-          <DataGridTextColumn Header="來源時間" Binding="{Binding 來源時間, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" Width="Auto" />
-          <DataGridTextColumn Header="目標時間" Binding="{Binding 目標時間, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" Width="Auto" />
+          <DataGridTextColumn Header="{x:Static h:Terms.SourceTimeHeader}" Binding="{Binding 來源時間, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" Width="Auto" />
+          <DataGridTextColumn Header="{x:Static h:Terms.DestTimeHeader}" Binding="{Binding 目標時間, StringFormat='{}{0:yyyy-MM-dd HH:mm}'}" Width="Auto" />
         </DataGrid.Columns>
       </DataGrid>
       <DataGrid x:Name="gvBackup" x:DataType="vo:BackupFolder" IsVisible="False" SelectionChanged="GvBackup_SelectionChanged">
@@ -84,9 +73,7 @@
     <DockPanel Grid.Row="2" Grid.Column="2">
       <StackPanel DockPanel.Dock="Top" Spacing="4">
         <Button x:Name="btnOpenSettings" Classes="neutral" Content="設定檔" Width="110" Height="30" Click="BtnOpenSettings_Click" />
-        <TextBlock Text="更新方式" Margin="0,6,0,0" />
-        <ComboBox x:Name="cbType" Width="110"
-                  ToolTip.Tip="站台：更新前先讓網站暫停（放 app_offline），避免檔案被鎖，完成後自動恢復&#10;資料夾：直接複製，不暫停網站" />
+        <ComboBox x:Name="cbType" Width="110" Margin="0,6,0,0" ToolTip.Tip="{x:Static h:Terms.ModeTip}" />
         <Button x:Name="btnCompare" Classes="success" Content="① 預覽差異" Width="110" Height="30" Click="BtnCompare_Click" />
         <Button x:Name="btnOverwrite" Classes="primary" Content="② 更新" Width="110" Height="30" Click="BtnOverwrite_Click" />
       </StackPanel>

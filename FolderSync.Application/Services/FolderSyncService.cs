@@ -3,18 +3,18 @@ namespace FolderSync.Application.Services
 {
     public class FolderSyncService
     {
-        private const string Source = "來源";
-        private const string Dest = "目標";
-
         private readonly FolderDiffService _diff;
         private readonly AuditedSyncExecutor _sync;
         private readonly IDirectoryProbe _directories;
+        private readonly FolderTerms _terms;
 
-        public FolderSyncService(FolderDiffService diff, AuditedSyncExecutor sync, IDirectoryProbe directories)
+        /// <param name="terms">錯誤訊息的資料夾稱呼；未注入時用 <see cref="FolderTerms.Default"/>。</param>
+        public FolderSyncService(FolderDiffService diff, AuditedSyncExecutor sync, IDirectoryProbe directories, FolderTerms? terms = null)
         {
             _diff = diff ?? throw new ArgumentNullException(nameof(diff));
             _sync = sync ?? throw new ArgumentNullException(nameof(sync));
             _directories = directories ?? throw new ArgumentNullException(nameof(directories));
+            _terms = terms ?? FolderTerms.Default;
         }
 
         public IReadOnlyList<SyncMode> GetSyncModes()
@@ -32,7 +32,7 @@ namespace FolderSync.Application.Services
 
         public List<FileStatus> GetDiffFiles(string sourceDir, string destDir, IProgress<SyncProgress>? progress = null)
         {
-            return _diff.GetDiff(RequireExisting(sourceDir, Source), RequireExisting(destDir, Dest), progress);
+            return _diff.GetDiff(RequireExisting(sourceDir, _terms.Source), RequireExisting(destDir, _terms.Dest), progress);
         }
 
         /// <summary>
@@ -54,7 +54,7 @@ namespace FolderSync.Application.Services
         /// </summary>
         public UpdatePlan ScanPlan(string sourceDir, string destDir, IProgress<SyncProgress>? progress = null)
         {
-            return _diff.GetPlan(RequireExisting(sourceDir, Source), RequireExisting(destDir, Dest), progress);
+            return _diff.GetPlan(RequireExisting(sourceDir, _terms.Source), RequireExisting(destDir, _terms.Dest), progress);
         }
 
         /// <summary>
@@ -62,7 +62,7 @@ namespace FolderSync.Application.Services
         /// </summary>
         public List<BackupFolder> GetBackupFolders(string sourceDir, string destDir)
         {
-            return _sync.ListBackups(RequireEntered(sourceDir, Source), RequireExisting(destDir, Dest)).ToList();
+            return _sync.ListBackups(RequireEntered(sourceDir, _terms.Source), RequireExisting(destDir, _terms.Dest)).ToList();
         }
 
         /// <summary>
@@ -70,8 +70,8 @@ namespace FolderSync.Application.Services
         /// </summary>
         public Task ApplyAsync(UpdatePlan plan, SyncMode mode, IProgress<SyncProgress>? progress = null)
         {
-            var source = RequireExisting(plan.來源, Source);
-            var dest = RequireExisting(plan.目標, Dest);
+            var source = RequireExisting(plan.來源, _terms.Source);
+            var dest = RequireExisting(plan.目標, _terms.Dest);
             return _sync.ApplyAsync(plan.變更, source, dest, mode, progress);
         }
 
@@ -81,7 +81,7 @@ namespace FolderSync.Application.Services
         public Task RollbackAsync(BackupFolder backup, string destDir, SyncMode mode, IProgress<SyncProgress>? progress = null)
         {
             RequireBackupExists(backup.完整路徑);
-            return _sync.RollbackAsync(backup.完整路徑, RequireExisting(destDir, Dest), mode, progress);
+            return _sync.RollbackAsync(backup.完整路徑, RequireExisting(destDir, _terms.Dest), mode, progress);
         }
 
         public void DeleteBackups(IReadOnlyList<BackupFolder> selected)
@@ -107,7 +107,7 @@ namespace FolderSync.Application.Services
         {
             if (string.IsNullOrWhiteSpace(path))
             {
-                throw new DomainException($"請選擇{label}資料夾");
+                throw new DomainException($"請選擇{label}");
             }
 
             return Path.TrimEndingDirectorySeparator(path.Trim());
@@ -119,7 +119,7 @@ namespace FolderSync.Application.Services
             var result = RequireEntered(path, label);
             if (_directories.Exists(result) == false)
             {
-                throw new DomainException($"找不到{label}資料夾：{result}");
+                throw new DomainException($"找不到{label}：{result}");
             }
 
             return result;

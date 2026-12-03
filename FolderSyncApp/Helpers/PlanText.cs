@@ -36,28 +36,19 @@ namespace FolderSyncApp.Helpers
             return result;
         }
 
-        // 先講清楚從哪更新到哪：來源與目標填反時，最後一道關卡就在這裡。目標是會被改動的一邊，用危險色。
+        // 先講清楚從哪更新到哪：兩個資料夾填反時，最後一道關卡就在這裡。現行資料夾是會被改動的一邊，用危險色。
         private static IEnumerable<Inline> PathLines(UpdatePlan plan, SyncMode mode)
         {
             return new List<Inline>
             {
-                new Run("確定要以 "),
-                new Run(mode.ToString()) { FontWeight = FontWeight.Bold },
-                new Run($" 方式更新嗎？{ModeNote(mode)}"),
+                new Run("確定要執行 "),
+                new Run(Terms.ModeName(mode)) { FontWeight = FontWeight.Bold },
+                new Run($" 嗎？{Terms.ModeNote(mode)}"),
                 new LineBreak(),
-                new Run($"來源：{plan.來源}"),
+                new Run($"{Terms.SourceFolder}：{plan.來源}"),
                 new LineBreak(),
-                new Run($"目標：{plan.目標}") { FontWeight = FontWeight.Bold, Foreground = Danger },
+                new Run($"{Terms.DestFolder}：{plan.目標}") { FontWeight = FontWeight.Bold, Foreground = Danger },
                 new LineBreak(),
-            };
-        }
-
-        private static string ModeNote(SyncMode mode)
-        {
-            return mode switch
-            {
-                SyncMode.站台 => "（更新期間網站會暫停）",
-                _ => "（不暫停網站）",
             };
         }
 
@@ -75,7 +66,7 @@ namespace FolderSyncApp.Helpers
             };
             if (deleted > 0)
             {
-                result.Add(new Run($"注意：會刪除目標中 {deleted} 個檔案（來源沒有的檔案）。") { FontWeight = FontWeight.Bold, Foreground = Danger });
+                result.Add(new Run($"注意：會刪除{Terms.DestFolder}中 {deleted} 個檔案（{Terms.SourceFolder}沒有的檔案）。") { FontWeight = FontWeight.Bold, Foreground = Danger });
                 result.Add(new LineBreak());
             }
             return result;
@@ -127,8 +118,8 @@ namespace FolderSyncApp.Helpers
             return file.狀態 switch
             {
                 CompareState.內容不同 => new ConfirmLine("[不覆蓋｜兩邊不同]", Warning, file.相對路徑),
-                CompareState.新增檔案 => new ConfirmLine("[不複製｜來源才有]", Info, file.相對路徑),
-                CompareState.刪除檔案 => new ConfirmLine("[不刪除｜目標才有]", Muted, file.相對路徑),
+                CompareState.新增檔案 => new ConfirmLine($"[不複製｜{Terms.Source}才有]", Info, file.相對路徑),
+                CompareState.刪除檔案 => new ConfirmLine($"[不刪除｜{Terms.Dest}才有]", Muted, file.相對路徑),
                 _ => new ConfirmLine($"[{file.狀態}]", Muted, file.相對路徑),
             };
         }

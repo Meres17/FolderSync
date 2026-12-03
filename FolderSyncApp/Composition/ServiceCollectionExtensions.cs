@@ -17,6 +17,8 @@ namespace FolderSyncApp.Composition
 
         private static IServiceCollection AddPresentation(this IServiceCollection services)
         {
+            // 錯誤訊息改用畫面上的資料夾稱呼（CLI 沿用預設的來源／目標）
+            services.AddSingleton(Terms.Folders);
             services.AddTransient<MainWindow>();
             return services;
         }

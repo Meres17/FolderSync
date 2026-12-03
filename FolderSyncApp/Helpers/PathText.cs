@@ -1,4 +1,6 @@
-﻿namespace FolderSyncApp.Helpers
+﻿using Avalonia.Controls.Documents;
+
+namespace FolderSyncApp.Helpers
 {
     /// <summary>
     /// 資料夾標籤後面補上縮短的路徑：文字框放不下長路徑時，最容易填錯的最後一層資料夾仍看得到。
@@ -11,14 +13,22 @@
         /// <summary>
         /// 標籤＋縮短路徑；路徑空白時只顯示標籤。
         /// 一律顯示：文字框在拖動視窗後會捲回開頭，最後一層資料夾只有標籤一定看得到。
+        /// 資料夾不存在時提示插在路徑前面：路徑長、視窗窄時尾端會被截掉，放後面可能看不到。
         /// </summary>
-        public static string Label(string title, string path)
+        public static IReadOnlyList<Inline> Label(string title, string path, bool missing)
         {
+            var inlines = new List<Inline> { new Run(title) };
             var trimmed = path.Trim();
             if (trimmed.Length == 0)
-                return title;
+                return inlines;
 
-            return $"{title} — {Short(trimmed)}";
+            inlines.Add(new Run(" — "));
+            if (missing)
+            {
+                inlines.Add(new Run(Terms.FolderMissing));
+            }
+            inlines.Add(new Run(Short(trimmed)));
+            return inlines;
         }
 
         /// <summary>

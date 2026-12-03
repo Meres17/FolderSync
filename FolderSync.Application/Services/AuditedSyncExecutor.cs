@@ -5,18 +5,20 @@
     /// </summary>
     public class AuditedSyncExecutor
     {
-        // 資料夾模式不會讓站台下線，檔案被占用多半是把執行中的站台當資料夾更新。
-        private const string FolderModeLockedHint = "目標若是執行中的站台，請改用站台模式";
-
         private readonly IFolderSynchronizerFactory _factory;
         private readonly IBackupRepository _backups;
         private readonly IAuditLog _log;
 
-        public AuditedSyncExecutor(IFolderSynchronizerFactory factory, IBackupRepository backups, IAuditLog log)
+        // 資料夾模式不會讓站台下線，檔案被占用多半是把執行中的站台當資料夾更新；提示用語依程式而異。
+        private readonly string _folderModeLockedHint;
+
+        /// <param name="terms">提示用語；未注入時用 <see cref="FolderTerms.Default"/>。</param>
+        public AuditedSyncExecutor(IFolderSynchronizerFactory factory, IBackupRepository backups, IAuditLog log, FolderTerms? terms = null)
         {
             _factory = factory ?? throw new ArgumentNullException(nameof(factory));
             _backups = backups ?? throw new ArgumentNullException(nameof(backups));
             _log = log ?? throw new ArgumentNullException(nameof(log));
+            _folderModeLockedHint = (terms ?? FolderTerms.Default).FolderModeLockedHint;
         }
 
         public IReadOnlyList<SyncMode> Modes => _factory.Modes;
@@ -33,7 +35,7 @@
             {
                 _log.Error($"更新失敗：{destDir}", ex);
                 if (ex is FileLockedException locked && mode == SyncMode.資料夾)
-                    throw locked.WithHint(FolderModeLockedHint);
+                    throw locked.WithHint(_folderModeLockedHint);
                 throw;
             }
         }
@@ -50,7 +52,7 @@
             {
                 _log.Error($"還原失敗：{destDir}", ex);
                 if (ex is FileLockedException locked && mode == SyncMode.資料夾)
-                    throw locked.WithHint(FolderModeLockedHint);
+                    throw locked.WithHint(_folderModeLockedHint);
                 throw;
             }
         }

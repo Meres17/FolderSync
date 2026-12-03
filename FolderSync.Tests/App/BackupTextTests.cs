@@ -36,6 +36,22 @@ namespace FolderSync.Tests.App
             Assert.Equal("確定要將備份 ", Texts(result)[0]);
         }
 
+        [Theory]
+        [InlineData(SyncMode.站台, "嗎？（執行期間網站會暫停）")]
+        [InlineData(SyncMode.資料夾, "嗎？（不暫停網站）")]
+        public void RestoreConfirm_寫明還原到現行資料夾並說明是否暫停網站(SyncMode mode, string expected)
+        {
+            // arrange
+            var all = CreateBackups(Oldest, Latest);
+
+            // act
+            var result = BackupText.RestoreConfirm(Backup(Latest), all, mode, "D:\\site");
+
+            // assert
+            Assert.Contains($" 還原到{Terms.DestFolder}", Texts(result));
+            Assert.Contains(expected, Texts(result));
+        }
+
         [Fact]
         public void DeleteConfirm_含最新的備份_由新到舊列出且最新標紅並警告()
         {

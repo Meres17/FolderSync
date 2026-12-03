@@ -27,11 +27,11 @@ namespace FolderSyncApp.Helpers
 
             result.Add(new Run("確定要將備份 "));
             result.Add(new Run(backup.備份名稱) { FontWeight = FontWeight.Bold });
-            result.Add(new Run($" {mode}還原到"));
+            result.Add(new Run($" 還原到{Terms.DestFolder}"));
             result.Add(new LineBreak());
             result.Add(new Run(dest));
             result.Add(new LineBreak());
-            result.Add(new Run("嗎？"));
+            result.Add(new Run($"嗎？{Terms.ModeNote(mode)}"));
             return result;
         }
 

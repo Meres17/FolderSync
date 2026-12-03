@@ -1,4 +1,6 @@
 ﻿using Avalonia.Controls;
+using Avalonia.Controls.Documents;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
@@ -8,8 +10,6 @@ namespace FolderSyncApp.Views
 {
     public partial class MainWindow : Window
     {
-        private const string SourceTitle = "新版資料夾（複製來源）";
-        private const string DestTitle = "現行資料夾（會被覆蓋）";
         private readonly FolderSyncService _service = default!;
         private readonly AppSettingsProvider _settings = default!;
         private readonly AppSettingsService _settingsService = default!;
@@ -35,6 +35,8 @@ namespace FolderSyncApp.Views
 
             InitializeComponent();
             Title = $"{Title} {AppVersion.Current}";
+            // 選項顯示畫面用語（站台更新／資料夾同步），值仍是 SyncMode
+            cbType.ItemTemplate = new FuncDataTemplate<SyncMode>((mode, _) => new TextBlock { Text = Terms.ModeName(mode) });
             cbType.ItemsSource = _service.GetSyncModes().ToList();
             cbType.SelectedItem = SyncMode.站台;
             RefreshFromSettings();
@@ -53,10 +55,9 @@ namespace FolderSyncApp.Views
         private void TxtPath_TextChanged(object? sender, TextChangedEventArgs e)
         {
             ClearList();
-            UpdatePathLabels();
             if (sender is TextBox txt)
             {
-                MissingLabelOf(txt).IsVisible = false;
+                SetMissing(txt, false);
             }
         }
 
@@ -80,19 +81,15 @@ namespace FolderSyncApp.Views
             var exists = await Task.Run(() => _service.FolderExists(path));
             if (txt.Text == path)
             {
-                MissingLabelOf(txt).IsVisible = exists == false;
+                SetMissing(txt, exists == false);
             }
         }
 
-        private TextBlock MissingLabelOf(TextBox txt)
+        private void SetMissing(TextBox txt, bool missing)
         {
-            return txt == txtSource ? lblSourceMissing : lblDestMissing;
-        }
-
-        private void UpdatePathLabels()
-        {
-            lblSource.Text = PathText.Label(SourceTitle, _source);
-            lblDest.Text = PathText.Label(DestTitle, _dest);
+            var (label, title) = txt == txtSource ? (lblSource, Terms.SourceTitle) : (lblDest, Terms.DestTitle);
+            label.Inlines = new InlineCollection();
+            label.Inlines.AddRange(PathText.Label(title, txt.Text ?? "", missing));
         }
 
         private async void BtnSource_Click(object? sender, RoutedEventArgs e)
@@ -134,9 +131,9 @@ namespace FolderSyncApp.Views
                     return;
 
                 await Task.Run(() => _service.ApplyAsync(plan, mode, progress));
-                await Dialog.Alert(this, $"{mode}更新成功");
+                await Dialog.Alert(this, $"{Terms.ModeName(mode)}完成");
                 await ShowCompareListAsync();
-                ShowStatus($"{mode}更新完成：{plan.變更.Count} 個檔案");
+                ShowStatus($"{Terms.ModeName(mode)}完成：{plan.變更.Count} 個檔案");
             }
             catch (Exception ex)
             {
@@ -179,8 +176,8 @@ namespace FolderSyncApp.Views
 
                 var progress = StatusProgress();
                 await Task.Run(() => _service.RollbackAsync(backup, dest, mode, progress));
-                ShowStatus($"{mode}還原完成：{names}");
-                await Dialog.Alert(this, $"{mode}還原成功");
+                ShowStatus($"還原完成：{names}");
+                await Dialog.Alert(this, "還原成功");
                 await ShowCompareListAsync();
             }
             catch (Exception ex)

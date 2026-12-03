@@ -297,7 +297,23 @@ namespace FolderSync.Tests.Application.Services
             return new FileSnapshot(relativePath, "full\\" + relativePath, new DateTime(2023, 1, 1), 0);
         }
 
-        private static (FolderSyncService, IFolderScanner, IFolderSynchronizerFactory, IBackupRepository) NewService(IDirectoryProbe? directories = null)
+        [Fact]
+        public void GetDiffFiles_注入用語_錯誤訊息用注入的資料夾稱呼()
+        {
+            // arrange
+            var terms = new FolderTerms("新版資料夾", "現行資料夾", "提示");
+            var (sut, _, _, _) = NewService(ExistOnly(Src), terms);
+
+            // act
+            var missing = Assert.Throws<DomainException>(() => sut.GetDiffFiles(Src, Dst));
+            var blank = Assert.Throws<DomainException>(() => sut.GetDiffFiles("", Dst));
+
+            // assert
+            Assert.Equal("找不到現行資料夾：dst", missing.Message);
+            Assert.Equal("請選擇新版資料夾", blank.Message);
+        }
+
+        private static (FolderSyncService, IFolderScanner, IFolderSynchronizerFactory, IBackupRepository) NewService(IDirectoryProbe? directories = null, FolderTerms? terms = null)
         {
             var scanner = Substitute.For<IFolderScanner>();
             var factory = Substitute.For<IFolderSynchronizerFactory>();
@@ -306,7 +322,7 @@ namespace FolderSync.Tests.Application.Services
             repo.Load().Returns(new AppSettings());
             var diff = new FolderDiffService(scanner, new FolderComparer(Substitute.For<IFileHasher>()), new AppSettingsProvider(repo));
             var sync = new AuditedSyncExecutor(factory, backups, Substitute.For<IAuditLog>());
-            var sut = new FolderSyncService(diff, sync, directories ?? AllExist());
+            var sut = new FolderSyncService(diff, sync, directories ?? AllExist(), terms);
             return (sut, scanner, factory, backups);
         }
 

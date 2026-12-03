@@ -149,11 +149,30 @@ namespace FolderSync.Tests.Application.Services
             Assert.DoesNotContain("請改用站台模式", ex.Message);
         }
 
-        private static (AuditedSyncExecutor, IFolderSynchronizerFactory, IBackupRepository) New()
+        [Fact]
+        public async Task ApplyAsync_注入用語_資料夾模式被占用時用注入的提示()
+        {
+            // Arrange
+            var (sut, factory, _) = New(new FolderTerms("新版資料夾", "現行資料夾", "自訂提示"));
+            var synchronizer = Substitute.For<IFolderSynchronizer>();
+            synchronizer.ApplyAsync(Arg.Any<IReadOnlyList<FileStatus>>(), Arg.Any<string>(), Arg.Any<string>())
+                .Returns(Task.FromException(new FileLockedException("dst\\a.dll")));
+            factory.Create(SyncMode.資料夾).Returns(synchronizer);
+
+            // Act
+            var ex = await Assert.ThrowsAsync<FileLockedException>(
+                () => sut.ApplyAsync(new List<FileStatus>(), Src, Dst, SyncMode.資料夾));
+
+            // Assert
+            Assert.Contains("自訂提示", ex.Message);
+            Assert.DoesNotContain("請改用站台模式", ex.Message);
+        }
+
+        private static (AuditedSyncExecutor, IFolderSynchronizerFactory, IBackupRepository) New(FolderTerms? terms = null)
         {
             var factory = Substitute.For<IFolderSynchronizerFactory>();
             var backups = Substitute.For<IBackupRepository>();
-            var sut = new AuditedSyncExecutor(factory, backups, Substitute.For<IAuditLog>());
+            var sut = new AuditedSyncExecutor(factory, backups, Substitute.For<IAuditLog>(), terms);
             return (sut, factory, backups);
         }
     }

@@ -1,4 +1,5 @@
-﻿using FolderSyncApp.Helpers;
+﻿using Avalonia.Controls.Documents;
+using FolderSyncApp.Helpers;
 
 namespace FolderSync.Tests.App
 {
@@ -39,10 +40,10 @@ namespace FolderSync.Tests.App
         public void Label_有路徑_不論長短都補上縮短路徑(string path, string expected)
         {
             // act
-            var result = PathText.Label("新版資料夾（來源）", path);
+            var result = PathText.Label("新版資料夾（來源）", path, missing: false);
 
             // assert
-            Assert.Equal(expected, result);
+            Assert.Equal(expected, Text(result));
         }
 
         [Theory]
@@ -51,10 +52,25 @@ namespace FolderSync.Tests.App
         public void Label_路徑空白_只顯示標籤(string path)
         {
             // act
-            var result = PathText.Label("新版資料夾（來源）", path);
+            var result = PathText.Label("新版資料夾（來源）", path, missing: true);
 
             // assert
-            Assert.Equal("新版資料夾（來源）", result);
+            Assert.Equal("新版資料夾（來源）", Text(result));
+        }
+
+        [Fact]
+        public void Label_資料夾不存在_提示插在路徑前面()
+        {
+            // act
+            var result = PathText.Label("新版資料夾（來源）", @"C:\etc\forest\frog\pond", missing: true);
+
+            // assert
+            Assert.Equal(@"新版資料夾（來源） — [找不到此資料夾] C:\...\frog\pond", Text(result));
+        }
+
+        private static string Text(IReadOnlyList<Inline> inlines)
+        {
+            return string.Concat(inlines.OfType<Run>().Select(x => x.Text));
         }
     }
 }

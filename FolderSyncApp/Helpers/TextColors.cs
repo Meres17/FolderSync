@@ -11,7 +11,7 @@ namespace FolderSyncApp.Helpers
         public static readonly IBrush Danger = new SolidColorBrush(Color.Parse("#C92A2A"));
 
         /// <summary>需要留意、但不會遺失資料。</summary>
-        public static readonly IBrush Warning = new SolidColorBrush(Color.Parse("#D9480F"));
+        public static readonly IBrush Warning = new SolidColorBrush(Color.Parse("#7048E8"));
 
         public static readonly IBrush Info = new SolidColorBrush(Color.Parse("#1971C2"));
 

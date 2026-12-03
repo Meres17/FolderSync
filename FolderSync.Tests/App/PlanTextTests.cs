@@ -45,7 +45,7 @@ namespace FolderSync.Tests.App
             var result = PlanText.SkipLines(plan);
 
             // assert
-            Assert.Equal(new[] { "[不覆蓋｜兩邊不同]", "[不複製｜來源才有]", "[不刪除｜目標才有]" }, result.Select(x => x.Tag));
+            Assert.Equal(new[] { "[不覆蓋｜兩邊不同]", $"[不複製｜{Terms.Source}才有]", $"[不刪除｜{Terms.Dest}才有]" }, result.Select(x => x.Tag));
             Assert.Equal(new[] { "web.config", "appsettings.Production.json", "logs\\app.log" }, result.Select(x => x.Text));
         }
 
@@ -96,7 +96,7 @@ namespace FolderSync.Tests.App
         }
 
         [Fact]
-        public void ConfirmMessage_列出來源與目標路徑_目標用危險色()
+        public void ConfirmMessage_列出兩個資料夾路徑_現行資料夾用危險色()
         {
             // arrange
             var plan = CreatePlan(new[] { Changed("a.txt") }, Array.Empty<FileStatus>());
@@ -104,9 +104,9 @@ namespace FolderSync.Tests.App
             // act
             var result = PlanText.ConfirmMessage(plan, SyncMode.站台, new AppSettings());
 
-            // assert：填反時只能從這裡看出來，路徑一定要出現；目標是會被改動的一邊
-            Assert.Contains("來源：src", Texts(result));
-            Assert.Contains("目標：dst", DangerTexts(result));
+            // assert：填反時只能從這裡看出來，路徑一定要出現；現行資料夾是會被改動的一邊
+            Assert.Contains($"{Terms.SourceFolder}：src", Texts(result));
+            Assert.Contains($"{Terms.DestFolder}：dst", DangerTexts(result));
         }
 
         [Fact]
@@ -134,7 +134,7 @@ namespace FolderSync.Tests.App
             var result = PlanText.ConfirmMessage(plan, SyncMode.站台, new AppSettings());
 
             // assert
-            Assert.Contains("注意：會刪除目標中 2 個檔案（來源沒有的檔案）。", DangerTexts(result));
+            Assert.Contains($"注意：會刪除{Terms.DestFolder}中 2 個檔案（{Terms.SourceFolder}沒有的檔案）。", DangerTexts(result));
         }
 
         [Fact]
@@ -151,9 +151,9 @@ namespace FolderSync.Tests.App
         }
 
         [Theory]
-        [InlineData(SyncMode.站台, " 方式更新嗎？（更新期間網站會暫停）")]
-        [InlineData(SyncMode.資料夾, " 方式更新嗎？（不暫停網站）")]
-        public void ConfirmMessage_依更新方式說明是否暫停網站(SyncMode mode, string expected)
+        [InlineData(SyncMode.站台, Terms.SiteMode, " 嗎？（執行期間網站會暫停）")]
+        [InlineData(SyncMode.資料夾, Terms.FolderMode, " 嗎？（不暫停網站）")]
+        public void ConfirmMessage_顯示模式名稱並說明是否暫停網站(SyncMode mode, string name, string expected)
         {
             // arrange
             var plan = CreatePlan(new[] { Changed("a.txt") }, Array.Empty<FileStatus>());
@@ -162,6 +162,7 @@ namespace FolderSync.Tests.App
             var result = PlanText.ConfirmMessage(plan, mode, new AppSettings());
 
             // assert
+            Assert.Contains(name, Texts(result));
             Assert.Contains(expected, Texts(result));
         }
 
