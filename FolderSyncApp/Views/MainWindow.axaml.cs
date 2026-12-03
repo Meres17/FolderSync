@@ -127,17 +127,18 @@ namespace FolderSyncApp.Views
                 SyncMode mode = _mode;
                 // Progress 在 UI 執行緒建立，回報會自動切回 UI 執行緒更新狀態列。
                 var progress = StatusProgress();
-                var plan = await Task.Run(() => _service.PrepareUpdate(source, dest, progress));
+                var plan = await RunWorkAsync(() => _service.PrepareUpdate(source, dest, progress));
                 ShowStatus(PlanText.Summary(plan));
                 if (await ConfirmOverwriteAsync(plan, mode) == false)
                     return;
 
                 applying = true;
-                await Task.Run(() => _service.ApplyAsync(plan, mode, progress));
+                await RunSiteOfflineAsync(mode, () => _service.ApplyAsync(plan, mode, progress));
                 applying = false;
-                await Dialog.Alert(this, $"{Terms.ModeName(mode)}完成");
+                var backupName = await LatestBackupNameAsync(source, dest);
+                await Dialog.Alert(this, ResultText.UpdateDone(plan, mode, backupName));
                 await ShowCompareListAsync();
-                ShowStatus($"{Terms.ModeName(mode)}完成：{plan.變更.Count} 個檔案");
+                ShowStatus(ResultText.UpdateStatus(plan, mode, backupName));
             }
             catch (Exception ex)
             {
@@ -146,14 +147,84 @@ namespace FolderSyncApp.Views
             }
         }
 
+        // 備份名稱只是附帶資訊，取不到（例如剛好被刪）不影響更新結果，省略即可。
+        // 名稱以時間產生、由新到舊排序，剛完成的更新就是最新一筆。
+        private async Task<string?> LatestBackupNameAsync(string source, string dest)
+        {
+            try
+            {
+                var backups = await Task.Run(() => _service.GetBackupFolders(source, dest));
+                return backups.FirstOrDefault()?.備份名稱;
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        // 站台更新模式在套用與還原期間會讓網站暫停，顯示橫幅提醒；結束時不論成敗都收起（網站同樣在 finally 恢復上線）。
+        private async Task RunSiteOfflineAsync(SyncMode mode, Func<Task> action)
+        {
+            bnrSiteOffline.IsVisible = mode == SyncMode.站台;
+            try
+            {
+                await RunWorkAsync(action);
+            }
+            finally
+            {
+                bnrSiteOffline.IsVisible = false;
+            }
+        }
+
+        // 背景作業：進度條只在執行期間顯示。等使用者確認（對話框開著）時不顯示，以免誤會已經開始。
+        // 收到第一次進度回報前先來回跑動，按下去立刻看得出在處理。
+        private async Task<T> RunWorkAsync<T>(Func<T> work)
+        {
+            ShowProgressBar(true);
+            try
+            {
+                return await Task.Run(work);
+            }
+            finally
+            {
+                ShowProgressBar(false);
+            }
+        }
+
+        private async Task RunWorkAsync(Func<Task> work)
+        {
+            ShowProgressBar(true);
+            try
+            {
+                await Task.Run(work);
+            }
+            finally
+            {
+                ShowProgressBar(false);
+            }
+        }
+
+        private void ShowProgressBar(bool visible)
+        {
+            pbProgress.IsVisible = visible;
+            pbProgress.IsIndeterminate = true;
+        }
+
         private void ShowStatus(string text)
         {
             lblStatus.Text = text;
         }
 
+        // 總數為 0 的階段（掃描中、等待離線、讀取備份）沒有計數，進度條改為來回跑動。
         private Progress<SyncProgress> StatusProgress()
         {
-            return new Progress<SyncProgress>(p => ShowStatus(p.ToString()));
+            return new Progress<SyncProgress>(p =>
+            {
+                ShowStatus(p.ToString());
+                pbProgress.IsIndeterminate = p.總數 == 0;
+                pbProgress.Maximum = Math.Max(p.總數, 1);
+                pbProgress.Value = p.已處理;
+            });
         }
 
         // 更新前列出「有差異但符合忽略規則」的檔案，讓使用者做最終確認。
@@ -179,9 +250,9 @@ namespace FolderSyncApp.Views
                     return;
 
                 var progress = StatusProgress();
-                await Task.Run(() => _service.RollbackAsync(backup, dest, mode, progress));
+                await RunSiteOfflineAsync(mode, () => _service.RollbackAsync(backup, dest, mode, progress));
                 ShowStatus($"還原完成：{names}");
-                await Dialog.Alert(this, "還原成功");
+                await Dialog.Alert(this, ResultText.RestoreDone(names, mode));
                 await ShowCompareListAsync();
             }
             catch (Exception ex)
@@ -258,7 +329,11 @@ namespace FolderSyncApp.Views
                 var selected = GetSelectedBackupFolders();
                 if (await Dialog.ConfirmDanger(this, BackupText.DeleteConfirm(selected, ListedBackups())))
                 {
-                    await Task.Run(() => _service.DeleteBackups(selected));
+                    await RunWorkAsync(() =>
+                    {
+                        _service.DeleteBackups(selected);
+                        return Task.CompletedTask;
+                    });
                     await Dialog.Alert(this, "刪除成功");
                 }
                 await ShowBackupListAsync();
@@ -278,7 +353,7 @@ namespace FolderSyncApp.Views
             var progress = StatusProgress();
             try
             {
-                var plan = await Task.Run(() => _service.ScanPlan(source, dest, progress));
+                var plan = await RunWorkAsync(() => _service.ScanPlan(source, dest, progress));
                 ShowList(gvDiff, plan.變更.ToList());
                 ShowStatus(PlanText.Summary(plan));
             }
@@ -294,7 +369,7 @@ namespace FolderSyncApp.Views
             string source = _source, dest = _dest;
             try
             {
-                ShowList(gvBackup, await Task.Run(() => _service.GetBackupFolders(source, dest)));
+                ShowList(gvBackup, await RunWorkAsync(() => _service.GetBackupFolders(source, dest)));
             }
             catch (Exception ex)
             {

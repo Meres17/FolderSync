@@ -51,6 +51,19 @@
             };
         }
 
+        /// <summary>站台更新模式套用與還原期間的橫幅：網站暫停中，關閉程式會讓網站停在離線。</summary>
+        public const string SiteOfflineBanner = "網站暫停中：完成後會自動恢復，請勿關閉本程式";
+
+        /// <summary>更新或還原完成後要使用者做的確認。</summary>
+        public static string CheckAfter(SyncMode mode)
+        {
+            return mode switch
+            {
+                SyncMode.站台 => "開啟網站，確認畫面正常。",
+                _ => $"確認{DestFolder}內容正確。",
+            };
+        }
+
         /// <summary>模式對站台的影響，接在更新或還原的確認句後面說明。</summary>
         public static string ModeNote(SyncMode mode)
         {

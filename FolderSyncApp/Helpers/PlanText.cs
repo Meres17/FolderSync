@@ -20,11 +20,14 @@ namespace FolderSyncApp.Helpers
 
         public static string Summary(UpdatePlan plan)
         {
-            var changes = plan.變更;
-            var counts = changes.Count == 0
-                ? "沒有需要更新的檔案"
-                : $"新增 {Count(changes, CompareState.新增檔案)}、覆蓋 {Count(changes, CompareState.內容不同)}、刪除 {Count(changes, CompareState.刪除檔案)}";
+            var counts = plan.變更.Count == 0 ? "沒有需要更新的檔案" : Counts(plan.變更);
             return $"比對完成：{counts}，符合忽略規則略過 {plan.略過.Count}";
+        }
+
+        /// <summary>依動作分項計數，例：新增 1、覆蓋 2、刪除 0。</summary>
+        public static string Counts(IReadOnlyList<FileStatus> changes)
+        {
+            return $"新增 {Count(changes, CompareState.新增檔案)}、覆蓋 {Count(changes, CompareState.內容不同)}、刪除 {Count(changes, CompareState.刪除檔案)}";
         }
 
         /// <summary>

@@ -94,6 +94,13 @@
       </StackPanel>
     </DockPanel>
 
-    <TextBlock x:Name="lblStatus" Grid.Row="3" Grid.ColumnSpan="3" />
+    <!-- 作業中只有一行小字容易以為當掉：加進度條；站台更新期間網站暫停，用橫幅提醒別關程式（紫色＝需注意但不會遺失資料） -->
+    <StackPanel Grid.Row="3" Grid.ColumnSpan="3" Spacing="4">
+      <Border x:Name="bnrSiteOffline" Background="{x:Static h:TextColors.Warning}" Padding="10,6" IsVisible="False">
+        <TextBlock Text="{x:Static h:Terms.SiteOfflineBanner}" Foreground="White" FontWeight="Bold" />
+      </Border>
+      <ProgressBar x:Name="pbProgress" Height="8" MinHeight="8" IsVisible="False" />
+      <TextBlock x:Name="lblStatus" />
+    </StackPanel>
   </Grid>
 </Window>
