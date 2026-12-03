@@ -4,7 +4,7 @@
         x:Class="FolderSyncApp.Views.AppSettingsWindow"
         Title="設定檔調整" Width="876" Height="450" MinWidth="600" MinHeight="420"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
-  <Grid Margin="12" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,*,*,Auto" ColumnSpacing="6" RowSpacing="8">
+  <Grid Margin="12" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,*,*,Auto,Auto" ColumnSpacing="6" RowSpacing="8">
     <TextBlock Text="{x:Static h:Terms.DefaultSourceTitle}" VerticalAlignment="Center" />
     <TextBox x:Name="txtSource" Grid.Column="1" PlaceholderText="{x:Static h:Terms.SourcePlaceholder}" />
     <Button x:Name="btnSource" Grid.Column="2" Classes="neutral" Content="瀏覽…" Width="110" Height="30" Click="BtnSource_Click" />
@@ -13,17 +13,24 @@
     <TextBox x:Name="txtDest" Grid.Row="1" Grid.Column="1" PlaceholderText="{x:Static h:Terms.DestPlaceholder}" />
     <Button x:Name="btnDest" Grid.Row="1" Grid.Column="2" Classes="neutral" Content="瀏覽…" Width="110" Height="30" Click="BtnDest_Click" />
 
-    <TextBlock Grid.Row="2" Text="忽略資料夾路徑" VerticalAlignment="Top" Margin="0,4,0,0" />
-    <TextBox x:Name="txtIgnoreFolders" Grid.Row="2" Grid.Column="1" PlaceholderText="忽略的資料夾路徑"
+    <!-- 清單通常已有預設值，提示文字（placeholder）看不到，格式說明寫在標籤下方 -->
+    <TextBlock Grid.Row="2" VerticalAlignment="Top" Margin="0,4,0,0">
+      <Run Text="忽略資料夾路徑" /><LineBreak /><Run Text="一行一個，例：logs" Foreground="#868E96" FontSize="12.5" />
+    </TextBlock>
+    <TextBox x:Name="txtIgnoreFolders" Grid.Row="2" Grid.Column="1" PlaceholderText="一行一個，例：logs"
              AcceptsReturn="True" TextWrapping="NoWrap" VerticalContentAlignment="Top" />
 
-    <TextBlock Grid.Row="3" Text="忽略檔案名稱" VerticalAlignment="Top" Margin="0,4,0,0" />
-    <TextBox x:Name="txtIgnoreFiles" Grid.Row="3" Grid.Column="1" PlaceholderText="忽略的檔案名稱"
+    <TextBlock Grid.Row="3" VerticalAlignment="Top" Margin="0,4,0,0">
+      <Run Text="忽略檔案名稱" /><LineBreak /><Run Text="一行一個，可用 *" Foreground="#868E96" FontSize="12.5" /><LineBreak /><Run Text="例：*.pdb" Foreground="#868E96" FontSize="12.5" />
+    </TextBlock>
+    <TextBox x:Name="txtIgnoreFiles" Grid.Row="3" Grid.Column="1" PlaceholderText="一行一個，可用 *，例：*.pdb"
              AcceptsReturn="True" TextWrapping="NoWrap" VerticalContentAlignment="Top" />
-    <Button x:Name="btnSave" Grid.Row="3" Grid.Column="2" Classes="primary" Content="保存" Width="110" Height="30"
-            VerticalAlignment="Bottom" Click="BtnSave_Click" />
 
     <TextBlock Grid.Row="4" Text="站台更新延遲毫秒" VerticalAlignment="Center" />
     <TextBox x:Name="txtSiteDelay" Grid.Row="4" Grid.Column="1" PlaceholderText="站台更新延遲毫秒" />
+
+    <!-- 放在所有欄位之後的右下角：改完最後一欄往下就按得到，不會漏存 -->
+    <Button x:Name="btnSave" Grid.Row="5" Grid.Column="2" Classes="primary" Content="保存" Width="110" Height="30"
+            Click="BtnSave_Click" />
   </Grid>
 </Window>

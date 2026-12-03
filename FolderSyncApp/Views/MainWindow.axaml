@@ -83,8 +83,8 @@
       <StackPanel DockPanel.Dock="Top" Spacing="4">
         <Button x:Name="btnOpenSettings" Classes="neutral" Content="設定檔" Width="110" Height="30" Click="BtnOpenSettings_Click" />
         <ComboBox x:Name="cbType" Width="110" Margin="0,6,0,0" ToolTip.Tip="{x:Static h:Terms.ModeTip}" />
-        <Button x:Name="btnCompare" Classes="success" Content="① 預覽差異" Width="110" Height="30" Click="BtnCompare_Click" />
-        <Button x:Name="btnOverwrite" Classes="primary" Content="② 更新" Width="110" Height="30" Click="BtnOverwrite_Click" />
+        <Button x:Name="btnCompare" Classes="success" Content="{x:Static h:Terms.CompareButton}" Width="110" Height="30" Click="BtnCompare_Click" />
+        <Button x:Name="btnOverwrite" Classes="primary" Content="{x:Static h:Terms.UpdateButton}" Width="110" Height="30" Click="BtnOverwrite_Click" />
       </StackPanel>
       <StackPanel DockPanel.Dock="Bottom" Spacing="4" VerticalAlignment="Bottom">
         <Button x:Name="btnBackupList" Classes="success" Content="備份紀錄" Width="110" Height="30" Click="BtnBackupList_Click" />

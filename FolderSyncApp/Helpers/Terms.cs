@@ -32,12 +32,17 @@
         public const string DestTimeHeader = Dest + "修改時間";
         public const string DiffRowTip = SourceFolder + "：{0}\n" + DestFolder + "：{1}";
 
+        // 兩顆步驟按鈕的名稱同為四字，置中顯示時 ① ② 才會上下對齊。
+        public const string CompareButton = "① 預覽差異";
+        public const string UpdateButton = "② 開始更新";
+
         public const string Guide =
             "操作步驟\n" +
-            "1. 確認上方「" + SourceFolder + "」與「" + DestFolder + "」\n" +
-            "2. 按「① 預覽差異」檢查要變更的檔案\n" +
-            "3. 按「② 更新」，在確認視窗核對路徑與檔案後執行\n" +
-            "更新前會自動備份，出問題可用「備份紀錄」→「還原備份」";
+            "1. 在上方填入「" + SourceFolder + "」與「" + DestFolder + "」，可按「瀏覽…」選取\n" +
+            "2. 右側選擇「" + SiteMode + "」或「" + FolderMode + "」，滑鼠停在選單上可看說明\n" +
+            "3. 按「" + CompareButton + "」，確認要新增、覆蓋、刪除的檔案\n" +
+            "4. 按「" + UpdateButton + "」，在確認視窗核對兩個資料夾後按「確定更新」\n" +
+            "更新前會自動備份；出問題時按「備份紀錄」→ 選一筆 →「還原備份」";
 
         /// <summary>錯誤訊息用語，由組裝根注入 Application 層。</summary>
         public static readonly FolderTerms Folders = new(SourceFolder, DestFolder, $"{DestFolder}若是執行中的站台，請改用「{SiteMode}」");
