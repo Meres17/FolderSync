@@ -13,10 +13,10 @@ namespace FolderSyncApp.Helpers
     /// </summary>
     public static class PlanText
     {
-        private static readonly IBrush Danger = new SolidColorBrush(Color.Parse("#C92A2A"));
-        private static readonly IBrush Warning = new SolidColorBrush(Color.Parse("#D9480F"));
-        private static readonly IBrush Info = new SolidColorBrush(Color.Parse("#1971C2"));
-        private static readonly IBrush Muted = new SolidColorBrush(Color.Parse("#868E96"));
+        private static readonly IBrush Danger = TextColors.Danger;
+        private static readonly IBrush Warning = TextColors.Warning;
+        private static readonly IBrush Info = TextColors.Info;
+        private static readonly IBrush Muted = TextColors.Muted;
 
         public static string Summary(UpdatePlan plan)
         {

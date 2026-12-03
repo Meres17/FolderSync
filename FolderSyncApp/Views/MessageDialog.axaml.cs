@@ -1,4 +1,5 @@
 ﻿using Avalonia.Controls;
+using Avalonia.Controls.Documents;
 using Avalonia.Interactivity;
 
 namespace FolderSyncApp.Views
@@ -21,6 +22,18 @@ namespace FolderSyncApp.Views
             InitializeComponent();
             lblMessage.Text = message;
             btnCancel.IsVisible = withCancel;
+        }
+
+        /// <summary>
+        /// 確認有風險的操作（還原、刪除）：說明可局部上色，「確定」改為實心紅。
+        /// </summary>
+        public MessageDialog(IEnumerable<Inline> message)
+        {
+            InitializeComponent();
+            lblMessage.Inlines = new InlineCollection();
+            lblMessage.Inlines.AddRange(message);
+            btnOK.Classes.Remove("primary");
+            btnOK.Classes.Add("danger");
         }
 
         private void BtnOK_Click(object? sender, RoutedEventArgs e)

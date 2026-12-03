@@ -129,7 +129,7 @@ namespace FolderSyncApp.Views
                 string dest = _dest;
                 SyncMode mode = _mode;
                 var names = backup.備份名稱;
-                if (await Dialog.Confirm(this, $"確定要將備份 {names} {mode}還原到\n{dest}\n嗎？") == false)
+                if (await Dialog.ConfirmDanger(this, BackupText.RestoreConfirm(backup, ListedBackups(), mode, dest)) == false)
                     return;
 
                 var progress = StatusProgress();
@@ -210,7 +210,7 @@ namespace FolderSyncApp.Views
             try
             {
                 var selected = GetSelectedBackupFolders();
-                if (await Dialog.Confirm(this, "確定刪除備份紀錄嗎"))
+                if (await Dialog.ConfirmDanger(this, BackupText.DeleteConfirm(selected, ListedBackups())))
                 {
                     await Task.Run(() => _service.DeleteBackups(selected));
                     await Dialog.Alert(this, "刪除成功");
@@ -300,6 +300,12 @@ namespace FolderSyncApp.Views
             }
 
             return selected[0];
+        }
+
+        // 目前清單上的全部備份，供確認視窗判斷選到的是不是最新一筆。
+        private List<BackupFolder> ListedBackups()
+        {
+            return gvBackup.ItemsSource?.OfType<BackupFolder>().ToList() ?? new List<BackupFolder>();
         }
 
         private async void BtnOpenSettings_Click(object? sender, RoutedEventArgs e)

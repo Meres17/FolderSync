@@ -23,6 +23,12 @@ namespace FolderSyncApp.Helpers
             return ShowMessage(owner, text, withCancel: true);
         }
 
+        /// <summary>確認有風險的操作（還原、刪除）；「確定」為實心紅，提醒這是動手前最後一步。</summary>
+        public static Task<bool> ConfirmDanger(Window owner, IEnumerable<Inline> message)
+        {
+            return new MessageDialog(message).ShowDialog<bool>(owner);
+        }
+
         public static Task<bool> ConfirmList(Window owner, IEnumerable<Inline> message, IReadOnlyList<ConfirmLine> skipped, IReadOnlyList<ConfirmLine> changes)
         {
             return new ConfirmListDialog(message, skipped, changes).ShowDialog<bool>(owner);

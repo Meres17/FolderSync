@@ -48,12 +48,13 @@
         <Button x:Name="btnOpenSettings" Classes="neutral" Content="設定檔" Width="110" Height="30" Click="BtnOpenSettings_Click" />
         <ComboBox x:Name="cbType" Width="110" />
         <Button x:Name="btnCompare" Classes="success" Content="預覽差異" Width="110" Height="30" Click="BtnCompare_Click" />
-        <Button x:Name="btnOverwrite" Classes="danger" Content="更新" Width="110" Height="30" Click="BtnOverwrite_Click" />
+        <Button x:Name="btnOverwrite" Classes="primary" Content="更新" Width="110" Height="30" Click="BtnOverwrite_Click" />
       </StackPanel>
       <StackPanel DockPanel.Dock="Bottom" Spacing="4" VerticalAlignment="Bottom">
         <Button x:Name="btnBackupList" Classes="success" Content="備份紀錄" Width="110" Height="30" Click="BtnBackupList_Click" />
         <Button x:Name="btnRestore" Classes="danger" Content="還原備份" Width="110" Height="30" IsEnabled="False" Click="BtnRestore_Click" />
-        <Button x:Name="btnDeleteBackup" Classes="danger" Content="刪除備份" Width="110" Height="30" IsEnabled="False" Click="BtnDeleteBackup_Click" />
+        <!-- 與還原拉開距離，避免誤按 -->
+        <Button x:Name="btnDeleteBackup" Classes="danger" Content="刪除備份" Width="110" Height="30" Margin="0,14,0,0" IsEnabled="False" Click="BtnDeleteBackup_Click" />
       </StackPanel>
     </DockPanel>
 
