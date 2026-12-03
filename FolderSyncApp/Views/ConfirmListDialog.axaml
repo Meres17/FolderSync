@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:h="using:FolderSyncApp.Helpers"
         x:Class="FolderSyncApp.Views.ConfirmListDialog"
-        Title="確認" Width="700" Height="464" MinWidth="480" MinHeight="320"
+        Title="確認" Width="700" Height="540" MinWidth="480" MinHeight="320"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
   <!-- 頁籤：未選灰底、選取用主色（同 Button.primary）白字，一眼看出目前在哪個清單；覆寫 Fluent 主題資源，只影響本視窗 -->
   <Window.Resources>

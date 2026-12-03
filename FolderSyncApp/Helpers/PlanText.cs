@@ -29,15 +29,63 @@ namespace FolderSyncApp.Helpers
 
         public static IReadOnlyList<Inline> ConfirmMessage(UpdatePlan plan, SyncMode mode, AppSettings settings)
         {
+            var result = new List<Inline>();
+            result.AddRange(PathLines(plan, mode));
+            result.AddRange(ChangeCountLines(plan));
+            result.AddRange(SkipNoteLines(plan, settings));
+            return result;
+        }
+
+        // 先講清楚從哪更新到哪：來源與目標填反時，最後一道關卡就在這裡。目標是會被改動的一邊，用危險色。
+        private static IEnumerable<Inline> PathLines(UpdatePlan plan, SyncMode mode)
+        {
+            return new List<Inline>
+            {
+                new Run("確定要以 "),
+                new Run(mode.ToString()) { FontWeight = FontWeight.Bold },
+                new Run($" 方式更新嗎？{ModeNote(mode)}"),
+                new LineBreak(),
+                new Run($"來源：{plan.來源}"),
+                new LineBreak(),
+                new Run($"目標：{plan.目標}") { FontWeight = FontWeight.Bold, Foreground = Danger },
+                new LineBreak(),
+            };
+        }
+
+        private static string ModeNote(SyncMode mode)
+        {
+            return mode switch
+            {
+                SyncMode.站台 => "（更新期間網站會暫停）",
+                _ => "（不暫停網站）",
+            };
+        }
+
+        // 刪除只能靠備份還原，數量大於 0 就另起一行提醒。
+        private static IEnumerable<Inline> ChangeCountLines(UpdatePlan plan)
+        {
+            var changes = plan.變更;
+            var deleted = Count(changes, CompareState.刪除檔案);
+            var result = new List<Inline>
+            {
+                new Run("共 "),
+                new Run(changes.Count.ToString()) { FontWeight = FontWeight.Bold, Foreground = Danger },
+                new Run($" 個檔案要更新：新增 {Count(changes, CompareState.新增檔案)}、覆蓋 {Count(changes, CompareState.內容不同)}、刪除 {deleted}。"),
+                new LineBreak(),
+            };
+            if (deleted > 0)
+            {
+                result.Add(new Run($"注意：會刪除目標中 {deleted} 個檔案（來源沒有的檔案）。") { FontWeight = FontWeight.Bold, Foreground = Danger });
+                result.Add(new LineBreak());
+            }
+            return result;
+        }
+
+        private static IEnumerable<Inline> SkipNoteLines(UpdatePlan plan, AppSettings settings)
+        {
             var skipped = plan.略過.Count;
             return new List<Inline>
             {
-                new Run("確定要執行"),
-                new Run(mode.ToString()) { FontWeight = FontWeight.Bold },
-                new Run("更新嗎？共 "),
-                new Run(plan.變更.Count.ToString()) { FontWeight = FontWeight.Bold, Foreground = Danger },
-                new Run(" 個檔案要更新。"),
-                new LineBreak(),
                 skipped == 0
                     ? new Run("沒有符合忽略規則而略過的檔案。")
                     : new Run($"以下 {skipped} 個檔案符合忽略規則，更新時一律略過（不覆蓋、不刪除、不複製）：") { Foreground = Warning, FontWeight = FontWeight.Bold },

@@ -1,4 +1,5 @@
-﻿using FolderSyncApp.Helpers;
+﻿using Avalonia.Controls.Documents;
+using FolderSyncApp.Helpers;
 
 namespace FolderSync.Tests.App
 {
@@ -92,6 +93,86 @@ namespace FolderSync.Tests.App
 
             // assert
             Assert.Equal(3, result.Select(x => x.TagBrush).Distinct().Count());
+        }
+
+        [Fact]
+        public void ConfirmMessage_列出來源與目標路徑_目標用危險色()
+        {
+            // arrange
+            var plan = CreatePlan(new[] { Changed("a.txt") }, Array.Empty<FileStatus>());
+
+            // act
+            var result = PlanText.ConfirmMessage(plan, SyncMode.站台, new AppSettings());
+
+            // assert：填反時只能從這裡看出來，路徑一定要出現；目標是會被改動的一邊
+            Assert.Contains("來源：src", Texts(result));
+            Assert.Contains("目標：dst", DangerTexts(result));
+        }
+
+        [Fact]
+        public void ConfirmMessage_變更依動作分項計數()
+        {
+            // arrange：各動作數量刻意不同，計數對錯狀態時才抓得到
+            var plan = CreatePlan(
+                new[] { Added("b.txt"), Deleted("c.txt"), Deleted("e.txt"), Changed("a.txt"), Changed("d.txt"), Changed("f.txt") },
+                Array.Empty<FileStatus>());
+
+            // act
+            var result = PlanText.ConfirmMessage(plan, SyncMode.站台, new AppSettings());
+
+            // assert
+            Assert.Contains(" 個檔案要更新：新增 1、覆蓋 3、刪除 2。", Texts(result));
+        }
+
+        [Fact]
+        public void ConfirmMessage_有刪除_另起一行警示刪除數()
+        {
+            // arrange
+            var plan = CreatePlan(new[] { Deleted("c.txt"), Deleted("e.txt"), Changed("a.txt") }, Array.Empty<FileStatus>());
+
+            // act
+            var result = PlanText.ConfirmMessage(plan, SyncMode.站台, new AppSettings());
+
+            // assert
+            Assert.Contains("注意：會刪除目標中 2 個檔案（來源沒有的檔案）。", DangerTexts(result));
+        }
+
+        [Fact]
+        public void ConfirmMessage_沒有刪除_不顯示刪除警示()
+        {
+            // arrange
+            var plan = CreatePlan(new[] { Added("b.txt"), Changed("a.txt") }, Array.Empty<FileStatus>());
+
+            // act
+            var result = PlanText.ConfirmMessage(plan, SyncMode.站台, new AppSettings());
+
+            // assert
+            Assert.DoesNotContain(Texts(result), x => x!.StartsWith("注意：會刪除"));
+        }
+
+        [Theory]
+        [InlineData(SyncMode.站台, " 方式更新嗎？（更新期間網站會暫停）")]
+        [InlineData(SyncMode.資料夾, " 方式更新嗎？（不暫停網站）")]
+        public void ConfirmMessage_依更新方式說明是否暫停網站(SyncMode mode, string expected)
+        {
+            // arrange
+            var plan = CreatePlan(new[] { Changed("a.txt") }, Array.Empty<FileStatus>());
+
+            // act
+            var result = PlanText.ConfirmMessage(plan, mode, new AppSettings());
+
+            // assert
+            Assert.Contains(expected, Texts(result));
+        }
+
+        private static List<string?> Texts(IReadOnlyList<Inline> inlines)
+        {
+            return inlines.OfType<Run>().Select(x => x.Text).ToList();
+        }
+
+        private static List<string?> DangerTexts(IReadOnlyList<Inline> inlines)
+        {
+            return inlines.OfType<Run>().Where(x => x.Foreground == TextColors.Danger).Select(x => x.Text).ToList();
         }
 
         private static UpdatePlan CreatePlan(FileStatus[] changes, FileStatus[] skipped)
