@@ -76,6 +76,62 @@ namespace FolderSync.Tests.Cli
             Assert.Null(result.BackupGroup);
         }
 
+        [Theory]
+        [InlineData("plan")]
+        [InlineData("apply")]
+        public void Parse_指定忽略清單_以分號拆開並去除空白與空項目(string command)
+        {
+            // arrange
+            var args = new[] { command, "--src", Src, "--dest", Dst, "--ignore-files", "web.config; *.pdb ;", "--ignore-folders", "logs;temp" };
+
+            // act
+            var result = CliOptions.Parse(args);
+
+            // assert
+            Assert.Equal(new[] { "web.config", "*.pdb" }, result.Ignore!.Files);
+            Assert.Equal(new[] { "logs", "temp" }, result.Ignore.Folders);
+        }
+
+        [Fact]
+        public void Parse_只指定忽略資料夾_檔名清單為null表示沿用設定檔()
+        {
+            // arrange
+            var args = new[] { "apply", "--src", Src, "--dest", Dst, "--ignore-folders", "logs" };
+
+            // act
+            var result = CliOptions.Parse(args);
+
+            // assert
+            Assert.Null(result.Ignore!.Files);
+            Assert.Equal(new[] { "logs" }, result.Ignore.Folders);
+        }
+
+        [Fact]
+        public void Parse_忽略清單只給分號_為空清單表示不忽略任何檔案()
+        {
+            // arrange
+            var args = new[] { "apply", "--src", Src, "--dest", Dst, "--ignore-files", ";" };
+
+            // act
+            var result = CliOptions.Parse(args);
+
+            // assert
+            Assert.Empty(result.Ignore!.Files!);
+        }
+
+        [Fact]
+        public void Parse_未指定忽略清單_為null表示完全依設定檔()
+        {
+            // arrange
+            var args = new[] { "apply", "--src", Src, "--dest", Dst };
+
+            // act
+            var result = CliOptions.Parse(args);
+
+            // assert
+            Assert.Null(result.Ignore);
+        }
+
         [Fact]
         public void Parse_路徑結尾斜線與相對路徑_轉成完整路徑並去掉結尾斜線()
         {
@@ -102,6 +158,12 @@ namespace FolderSync.Tests.Cli
         [InlineData(new[] { "plan", "--src", Src, "--dest" }, "參數缺少值：--dest")]
         [InlineData(new[] { "apply", "--src", Src, "--dest", Dst, "--mode", "web" }, "--mode 只接受 folder 或 site：web")]
         [InlineData(new[] { "plan", "--src", Src, "--dest", Dst, "--backup-group", "x" }, "此指令不支援參數：--backup-group")]
+        [InlineData(new[] { "rollback", "--src", Src, "--dest", Dst, "--ignore-files", "a.txt" }, "此指令不支援參數：--ignore-files")]
+        [InlineData(new[] { "rollback", "--src", Src, "--dest", Dst, "--ignore-folders", "logs" }, "此指令不支援參數：--ignore-folders")]
+        [InlineData(new[] { "apply", "--src", Src, "--dest", Dst, "--ignore-folders" }, "參數缺少值：--ignore-folders")]
+        [InlineData(new[] { "apply", "--src", Src, "--dest", Dst, "--ignore-folders", "logs;sub/old" }, "--ignore-folders：「sub/old」有無效符號「/」")]
+        [InlineData(new[] { "apply", "--src", Src, "--dest", Dst, "--ignore-folders", "log*" }, "--ignore-folders：「log*」有無效符號「*」")]
+        [InlineData(new[] { "apply", "--src", Src, "--dest", Dst, "--ignore-files", "a|b.txt" }, "--ignore-files：「a|b.txt」有無效符號「|」")]
         [InlineData(new[] { "apply", "--src", Src, "--dest", Dst, "--backup-group" }, "參數缺少值：--backup-group")]
         [InlineData(new[] { "apply", "--src", Src, "--dest", Dst, "--backup-group", "a/b" }, "--backup-group：備份分組名稱「a/b」有無效符號「/」")]
         [InlineData(new[] { "apply", "--src", Src, "--dest", Dst, "--backup-group", " " }, "--backup-group：備份分組名稱不可空白")]

@@ -1,4 +1,6 @@
 ﻿using FolderSync.Composition;
+using FolderSync.Domain.Repositories;
+using FolderSync.Infrastructure.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FolderSyncCli.Composition
@@ -9,16 +11,25 @@ namespace FolderSyncCli.Composition
     internal static class ServiceCollectionExtensions
     {
         /// <param name="backupGroup">--backup-group 指定的備份分組；null 時依來源與目標的資料夾名稱分組。</param>
-        public static IServiceCollection AddFolderSyncCli(this IServiceCollection services, string? configPath, BackupGroup? backupGroup = null)
+        /// <param name="ignore">--ignore-files、--ignore-folders 指定的忽略清單；null 時完全依設定檔。</param>
+        public static IServiceCollection AddFolderSyncCli(this IServiceCollection services, string? configPath, BackupGroup? backupGroup = null, IgnoreOverride? ignore = null)
         {
             if (backupGroup != null)
             {
                 services.AddSingleton(backupGroup);
             }
 
-            return services
+            services
                 .AddFolderSyncCore(configPath)
                 .AddPresentation();
+
+            if (ignore != null)
+            {
+                // 後註冊者生效：設定檔照讀，只把忽略清單換成命令列給的。
+                services.AddSingleton<IAppSettingsRepository>(_ => new IgnoreOverrideSettingsRepository(new JsonAppSettingsRepository(configPath), ignore));
+            }
+
+            return services;
         }
 
         private static IServiceCollection AddPresentation(this IServiceCollection services)

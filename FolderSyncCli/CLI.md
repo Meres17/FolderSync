@@ -9,8 +9,8 @@
 ## 指令
 
 ```text
-FolderSyncCli plan     --src <來源> --dest <目標> [--no-delete] [--config <路徑>]
-FolderSyncCli apply    --src <來源> --dest <目標> [--mode folder|site] [--no-delete] [--backup-group <名稱>] [--config <路徑>]
+FolderSyncCli plan     --src <來源> --dest <目標> [--no-delete] [--ignore-files <清單>] [--ignore-folders <清單>] [--config <路徑>]
+FolderSyncCli apply    --src <來源> --dest <目標> [--mode folder|site] [--no-delete] [--ignore-files <清單>] [--ignore-folders <清單>] [--backup-group <名稱>] [--config <路徑>]
 FolderSyncCli rollback --src <來源> --dest <目標> [--mode folder|site] [--backup latest|<備份名稱>] [--backup-group <名稱>] [--config <路徑>]
 FolderSyncCli --help
 FolderSyncCli --version
@@ -32,6 +32,8 @@ FolderSyncCli --version
 | `--dest` | 全部 | 目標資料夾（被更新的站台），必須存在。 |
 | `--mode` | `apply`、`rollback` | `folder`（預設）：直接操作檔案。`site`：先在目標放 `App_offline.htm` 讓 IIS 站台離線、等 `SiteDelay` 毫秒後再操作，結束（含失敗）一律移除。 |
 | `--no-delete` | `plan`、`apply` | 不刪除「目標有、來源沒有」的檔案。**未加時預設會刪除。** |
+| `--ignore-files` | `plan`、`apply` | 忽略的檔名，以分號分隔並整個用引號包起來，例 `--ignore-files "web.config;*.pdb"`；可用 `*`、`?`。**給了就整個取代設定檔的 `IgnoreFiles`**，沒給則用設定檔的。只給 `";"` 表示不忽略任何檔案。 |
+| `--ignore-folders` | `plan`、`apply` | 忽略的資料夾名稱，寫法同上，例 `--ignore-folders "logs;temp"`；不可含路徑或萬用字元。**給了就整個取代設定檔的 `IgnoreFolders`**，沒給則用設定檔的。 |
 | `--backup` | `rollback` | `latest`（預設）＝名稱最新的一份；或指定備份資料夾名稱，例如 `20261201_103952`。 |
 | `--backup-group` | `apply`、`rollback` | 備份分組名稱（例 `web-test`），不可含 `\ / : * ? " < >` 與直線符號、不可以句點結尾。未指定時依來源與目標的資料夾名稱分組。**來源資料夾名稱每次不同（例如組建編號）時務必指定**，`apply` 與 `rollback` 要給同一個名稱。 |
 | `--config` | 全部 | 指定設定檔；未指定時讀 exe 旁的 `appsettings.json`。指定的檔案不存在會以參數錯誤結束。 |
@@ -75,6 +77,8 @@ CI 只要判斷 exit code 是否為 0 即可。
 | `RetentionCount` | 每組來源／目標保留的備份份數，超過時刪最舊的；`0` 表示不限制 |
 
 `Source`、`Dest` 欄位只給 GUI 記住上次路徑，CLI 不讀。
+
+忽略清單也可以不靠設定檔，直接用 `--ignore-files`、`--ignore-folders` 寫在指令上，適合每個站台規則不同的 CI。兩個參數各自獨立：有給的那一項**整個取代**設定檔（或預設值）的清單，不是追加；沒給的那一項照設定檔。取代時記得把仍要保留的項目寫回去，例如只寫 `--ignore-files "web.config"` 時，`appsettings*.json`、`*.pdb` 就會被更新到站台；`plan` 的 `[略過｜…]` 可用來確認實際生效的規則。`SiteDelay`、`RetentionCount` 沒有對應參數，仍讀設定檔。
 
 ## 備份與還原
 
@@ -157,6 +161,7 @@ exit $LASTEXITCODE
 ```
 
 - `--no-delete` 是為了維持「只覆蓋、不刪除站台多出的檔案」；要讓站台與產物完全一致就拿掉。
+- 站台的忽略規則與預設不同時，在 `apply` 那一行加 `--ignore-files "web.config;*App_offline.htm;*.pdb" --ignore-folders "logs"` 這類參數（此例讓 `appsettings*.json` 也跟著產物更新），不必在 agent 上另放設定檔。
 - 還原：另建一條手動觸發的發行管線，腳本最後兩行改成 `& $cli rollback --src $src --dest $dest --mode site --backup-group $group`。
 - agent 的執行帳號要能讀寫 `$src`、`$dest`；備份與 log 寫在 agent 主機的 CLI 資料夾旁。
 

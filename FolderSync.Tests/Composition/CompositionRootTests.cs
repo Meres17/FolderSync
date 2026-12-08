@@ -53,5 +53,21 @@ namespace FolderSync.Tests.Composition
             Assert.NotNull(provider.GetRequiredService<CliRunner>());
             Assert.Equal(new BackupGroup("cpcimo"), provider.GetService<BackupGroup>());
         }
+
+        [Fact]
+        public void AddFolderSyncCli_指定忽略清單_目前設定的忽略清單為命令列給的()
+        {
+            // arrange
+            var ignore = new IgnoreOverride(new[] { "only.txt" }, new[] { "onlyfolder" });
+            var services = new ServiceCollection().AddFolderSyncCli(configPath: null, ignore: ignore);
+
+            // act
+            using var provider = services.BuildServiceProvider(Validate);
+            var result = provider.GetRequiredService<AppSettingsProvider>().Current;
+
+            // assert
+            Assert.Equal(new[] { "only.txt" }, result.IgnoreFiles);
+            Assert.Equal(new[] { "onlyfolder" }, result.IgnoreFolders);
+        }
     }
 }
