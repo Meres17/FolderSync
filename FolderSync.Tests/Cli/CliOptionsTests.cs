@@ -88,8 +88,8 @@ namespace FolderSync.Tests.Cli
             var result = CliOptions.Parse(args);
 
             // assert
-            Assert.Equal(new[] { "web.config", "*.pdb" }, result.Ignore!.Files);
-            Assert.Equal(new[] { "logs", "temp" }, result.Ignore.Folders);
+            Assert.Equal(new[] { "web.config", "*.pdb" }, result.Settings!.IgnoreFiles);
+            Assert.Equal(new[] { "logs", "temp" }, result.Settings.IgnoreFolders);
         }
 
         [Fact]
@@ -102,8 +102,8 @@ namespace FolderSync.Tests.Cli
             var result = CliOptions.Parse(args);
 
             // assert
-            Assert.Null(result.Ignore!.Files);
-            Assert.Equal(new[] { "logs" }, result.Ignore.Folders);
+            Assert.Null(result.Settings!.IgnoreFiles);
+            Assert.Equal(new[] { "logs" }, result.Settings.IgnoreFolders);
         }
 
         [Fact]
@@ -116,11 +116,11 @@ namespace FolderSync.Tests.Cli
             var result = CliOptions.Parse(args);
 
             // assert
-            Assert.Empty(result.Ignore!.Files!);
+            Assert.Empty(result.Settings!.IgnoreFiles!);
         }
 
         [Fact]
-        public void Parse_未指定忽略清單_為null表示完全依設定檔()
+        public void Parse_未指定任何設定參數_為null表示完全依設定檔()
         {
             // arrange
             var args = new[] { "apply", "--src", Src, "--dest", Dst };
@@ -129,7 +129,36 @@ namespace FolderSync.Tests.Cli
             var result = CliOptions.Parse(args);
 
             // assert
-            Assert.Null(result.Ignore);
+            Assert.Null(result.Settings);
+        }
+
+        [Fact]
+        public void Parse_apply指定站台等待與保留份數_保留數值且忽略清單為null()
+        {
+            // arrange
+            var args = new[] { "apply", "--src", Src, "--dest", Dst, "--site-delay", "3000", "--retention", "0" };
+
+            // act
+            var result = CliOptions.Parse(args);
+
+            // assert
+            Assert.Equal(3000, result.Settings!.SiteDelay);
+            Assert.Equal(0, result.Settings.RetentionCount);
+            Assert.Null(result.Settings.IgnoreFiles);
+            Assert.Null(result.Settings.IgnoreFolders);
+        }
+
+        [Fact]
+        public void Parse_rollback指定站台等待_保留數值()
+        {
+            // arrange
+            var args = new[] { "rollback", "--src", Src, "--dest", Dst, "--site-delay", "8000" };
+
+            // act
+            var result = CliOptions.Parse(args);
+
+            // assert
+            Assert.Equal(8000, result.Settings!.SiteDelay);
         }
 
         [Fact]
@@ -161,6 +190,12 @@ namespace FolderSync.Tests.Cli
         [InlineData(new[] { "rollback", "--src", Src, "--dest", Dst, "--ignore-files", "a.txt" }, "此指令不支援參數：--ignore-files")]
         [InlineData(new[] { "rollback", "--src", Src, "--dest", Dst, "--ignore-folders", "logs" }, "此指令不支援參數：--ignore-folders")]
         [InlineData(new[] { "apply", "--src", Src, "--dest", Dst, "--ignore-folders" }, "參數缺少值：--ignore-folders")]
+        [InlineData(new[] { "plan", "--src", Src, "--dest", Dst, "--site-delay", "0" }, "此指令不支援參數：--site-delay")]
+        [InlineData(new[] { "plan", "--src", Src, "--dest", Dst, "--retention", "5" }, "此指令不支援參數：--retention")]
+        [InlineData(new[] { "rollback", "--src", Src, "--dest", Dst, "--retention", "5" }, "此指令不支援參數：--retention")]
+        [InlineData(new[] { "apply", "--src", Src, "--dest", Dst, "--site-delay", "5s" }, "--site-delay 只接受 0 以上的整數：5s")]
+        [InlineData(new[] { "apply", "--src", Src, "--dest", Dst, "--site-delay", "-1" }, "--site-delay 只接受 0 以上的整數：-1")]
+        [InlineData(new[] { "apply", "--src", Src, "--dest", Dst, "--retention", "1.5" }, "--retention 只接受 0 以上的整數：1.5")]
         [InlineData(new[] { "apply", "--src", Src, "--dest", Dst, "--ignore-folders", "logs;sub/old" }, "--ignore-folders：「sub/old」有無效符號「/」")]
         [InlineData(new[] { "apply", "--src", Src, "--dest", Dst, "--ignore-folders", "log*" }, "--ignore-folders：「log*」有無效符號「*」")]
         [InlineData(new[] { "apply", "--src", Src, "--dest", Dst, "--ignore-files", "a|b.txt" }, "--ignore-files：「a|b.txt」有無效符號「|」")]

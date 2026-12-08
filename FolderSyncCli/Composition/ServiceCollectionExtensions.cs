@@ -11,8 +11,8 @@ namespace FolderSyncCli.Composition
     internal static class ServiceCollectionExtensions
     {
         /// <param name="backupGroup">--backup-group 指定的備份分組；null 時依來源與目標的資料夾名稱分組。</param>
-        /// <param name="ignore">--ignore-files、--ignore-folders 指定的忽略清單；null 時完全依設定檔。</param>
-        public static IServiceCollection AddFolderSyncCli(this IServiceCollection services, string? configPath, BackupGroup? backupGroup = null, IgnoreOverride? ignore = null)
+        /// <param name="settings">命令列指定、用來取代設定檔的設定（忽略清單、站台等待、保留份數）；null 時完全依設定檔。</param>
+        public static IServiceCollection AddFolderSyncCli(this IServiceCollection services, string? configPath, BackupGroup? backupGroup = null, SettingsOverride? settings = null)
         {
             if (backupGroup != null)
             {
@@ -23,10 +23,10 @@ namespace FolderSyncCli.Composition
                 .AddFolderSyncCore(configPath)
                 .AddPresentation();
 
-            if (ignore != null)
+            if (settings != null)
             {
-                // 後註冊者生效：設定檔照讀，只把忽略清單換成命令列給的。
-                services.AddSingleton<IAppSettingsRepository>(_ => new IgnoreOverrideSettingsRepository(new JsonAppSettingsRepository(configPath), ignore));
+                // 後註冊者生效：設定檔照讀，只把命令列有給的項目換掉。
+                services.AddSingleton<IAppSettingsRepository>(_ => new OverrideSettingsRepository(new JsonAppSettingsRepository(configPath), settings));
             }
 
             return services;

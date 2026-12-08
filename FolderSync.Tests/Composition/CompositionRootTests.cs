@@ -55,11 +55,11 @@ namespace FolderSync.Tests.Composition
         }
 
         [Fact]
-        public void AddFolderSyncCli_指定忽略清單_目前設定的忽略清單為命令列給的()
+        public void AddFolderSyncCli_指定命令列設定_目前設定為命令列給的值()
         {
             // arrange
-            var ignore = new IgnoreOverride(new[] { "only.txt" }, new[] { "onlyfolder" });
-            var services = new ServiceCollection().AddFolderSyncCli(configPath: null, ignore: ignore);
+            var settings = new SettingsOverride(new[] { "only.txt" }, new[] { "onlyfolder" }, 1234, 7);
+            var services = new ServiceCollection().AddFolderSyncCli(configPath: null, settings: settings);
 
             // act
             using var provider = services.BuildServiceProvider(Validate);
@@ -68,6 +68,8 @@ namespace FolderSync.Tests.Composition
             // assert
             Assert.Equal(new[] { "only.txt" }, result.IgnoreFiles);
             Assert.Equal(new[] { "onlyfolder" }, result.IgnoreFolders);
+            Assert.Equal(1234, result.SiteDelay);
+            Assert.Equal(7, result.RetentionCount);
         }
     }
 }

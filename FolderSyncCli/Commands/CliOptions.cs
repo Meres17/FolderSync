@@ -1,4 +1,6 @@
-﻿namespace FolderSyncCli.Commands
+﻿using System.Globalization;
+
+namespace FolderSyncCli.Commands
 {
     internal enum CliCommand
     {
@@ -10,7 +12,7 @@
     /// <summary>
     /// 解析後的命令列參數。格式：&lt;指令&gt; --src &lt;來源&gt; --dest &lt;目標&gt; [選項]。
     /// </summary>
-    internal sealed record CliOptions(CliCommand Command, string Source, string Dest, SyncMode Mode, bool NoDelete, string Backup, string? ConfigPath, BackupGroup? BackupGroup = null, IgnoreOverride? Ignore = null)
+    internal sealed record CliOptions(CliCommand Command, string Source, string Dest, SyncMode Mode, bool NoDelete, string Backup, string? ConfigPath, BackupGroup? BackupGroup = null, SettingsOverride? Settings = null)
     {
         public const string LatestBackup = "latest";
 
@@ -23,6 +25,8 @@
         private const string BackupGroupSwitch = "--backup-group";
         private const string IgnoreFilesSwitch = "--ignore-files";
         private const string IgnoreFoldersSwitch = "--ignore-folders";
+        private const string SiteDelaySwitch = "--site-delay";
+        private const string RetentionSwitch = "--retention";
         private const char IgnoreSeparator = ';';
 
         private static readonly string[] Flags = { NoDeleteSwitch };
@@ -30,8 +34,8 @@
         private static readonly Dictionary<CliCommand, string[]> Allowed = new()
         {
             [CliCommand.Plan] = new[] { SrcSwitch, DestSwitch, NoDeleteSwitch, ConfigSwitch, IgnoreFilesSwitch, IgnoreFoldersSwitch },
-            [CliCommand.Apply] = new[] { SrcSwitch, DestSwitch, ModeSwitch, NoDeleteSwitch, ConfigSwitch, BackupGroupSwitch, IgnoreFilesSwitch, IgnoreFoldersSwitch },
-            [CliCommand.Rollback] = new[] { SrcSwitch, DestSwitch, ModeSwitch, BackupSwitch, ConfigSwitch, BackupGroupSwitch },
+            [CliCommand.Apply] = new[] { SrcSwitch, DestSwitch, ModeSwitch, NoDeleteSwitch, ConfigSwitch, BackupGroupSwitch, IgnoreFilesSwitch, IgnoreFoldersSwitch, SiteDelaySwitch, RetentionSwitch },
+            [CliCommand.Rollback] = new[] { SrcSwitch, DestSwitch, ModeSwitch, BackupSwitch, ConfigSwitch, BackupGroupSwitch, SiteDelaySwitch },
         };
 
         public const string Usage = """
@@ -41,6 +45,8 @@
               FolderSyncCli rollback --src <來源> --dest <目標> [--mode folder|site] [--backup latest|<備份名稱>] [--backup-group <名稱>]
             共用：--config <appsettings.json 路徑>，未指定時讀執行檔旁的 appsettings.json
             plan、apply 可加 --ignore-files "<檔名;檔名>"、--ignore-folders "<資料夾;資料夾>"：以分號分隔，給了就整個取代設定檔的該項清單
+            apply、rollback 可加 --site-delay <毫秒>（站台離線後等待多久）；apply 可加 --retention <份數>（每組備份保留幾份，0 不限制）
+            以上四個參數給了就取代設定檔的對應設定，全部都給就不需要設定檔
             --backup-group 指定備份分組名稱；來源資料夾名稱每次不同（例如組建編號）時使用，apply 與 rollback 要給同一個名稱
             plan 只列差異不動檔案；apply 預設會刪除目標多出的檔案，--no-delete 可關閉
             結束代碼：0 成功（含沒有差異）、1 執行失敗、2 參數錯誤
@@ -73,7 +79,7 @@
                 values.GetValueOrDefault(BackupSwitch, LatestBackup),
                 ParseConfig(values.GetValueOrDefault(ConfigSwitch)),
                 ParseBackupGroup(values.GetValueOrDefault(BackupGroupSwitch)),
-                ParseIgnore(values));
+                ParseSettings(values));
         }
 
         private static CliCommand ParseCommand(string arg)
@@ -143,14 +149,26 @@
             throw new CliArgumentException($"找不到設定檔：{path}");
         }
 
-        private static IgnoreOverride? ParseIgnore(Dictionary<string, string> values)
+        private static SettingsOverride? ParseSettings(Dictionary<string, string> values)
         {
-            var files = ParseIgnoreList(values, IgnoreFilesSwitch, items => new IgnorePolicy(items, Array.Empty<string>()));
-            var folders = ParseIgnoreList(values, IgnoreFoldersSwitch, items => new IgnorePolicy(Array.Empty<string>(), items));
-            if (files == null && folders == null)
+            var result = new SettingsOverride(
+                ParseIgnoreList(values, IgnoreFilesSwitch, items => new IgnorePolicy(items, Array.Empty<string>())),
+                ParseIgnoreList(values, IgnoreFoldersSwitch, items => new IgnorePolicy(Array.Empty<string>(), items)),
+                ParseCount(values, SiteDelaySwitch),
+                ParseCount(values, RetentionSwitch));
+            return result.IsEmpty ? null : result;
+        }
+
+        // 只收 0 以上的整數；沒給參數回傳 null（沿用設定檔）。
+        private static int? ParseCount(Dictionary<string, string> values, string name)
+        {
+            if (values.TryGetValue(name, out var value) == false)
                 return null;
 
-            return new IgnoreOverride(files, folders);
+            if (int.TryParse(value.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var result))
+                return result;
+
+            throw new CliArgumentException($"{name} 只接受 0 以上的整數：{value}");
         }
 
         // 沒給參數回傳 null（沿用設定檔）；名稱格式交給領域規則 IgnorePolicy 檢查，轉成參數錯誤。
