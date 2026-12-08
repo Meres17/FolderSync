@@ -39,5 +39,19 @@ namespace FolderSync.Tests.Composition
             // assert
             Assert.NotNull(provider.GetRequiredService<CliRunner>());
         }
+
+        [Fact]
+        public void AddFolderSyncCli_指定備份分組_所有註冊皆可解析並建出執行器()
+        {
+            // arrange
+            var services = new ServiceCollection().AddFolderSyncCli(configPath: null, new BackupGroup("cpcimo"));
+
+            // act
+            using var provider = services.BuildServiceProvider(Validate);
+
+            // assert
+            Assert.NotNull(provider.GetRequiredService<CliRunner>());
+            Assert.Equal(new BackupGroup("cpcimo"), provider.GetService<BackupGroup>());
+        }
     }
 }

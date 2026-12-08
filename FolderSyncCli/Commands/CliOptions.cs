@@ -10,7 +10,7 @@
     /// <summary>
     /// 解析後的命令列參數。格式：&lt;指令&gt; --src &lt;來源&gt; --dest &lt;目標&gt; [選項]。
     /// </summary>
-    internal sealed record CliOptions(CliCommand Command, string Source, string Dest, SyncMode Mode, bool NoDelete, string Backup, string? ConfigPath)
+    internal sealed record CliOptions(CliCommand Command, string Source, string Dest, SyncMode Mode, bool NoDelete, string Backup, string? ConfigPath, BackupGroup? BackupGroup = null)
     {
         public const string LatestBackup = "latest";
 
@@ -20,22 +20,24 @@
         private const string NoDeleteSwitch = "--no-delete";
         private const string BackupSwitch = "--backup";
         private const string ConfigSwitch = "--config";
+        private const string BackupGroupSwitch = "--backup-group";
 
         private static readonly string[] Flags = { NoDeleteSwitch };
 
         private static readonly Dictionary<CliCommand, string[]> Allowed = new()
         {
             [CliCommand.Plan] = new[] { SrcSwitch, DestSwitch, NoDeleteSwitch, ConfigSwitch },
-            [CliCommand.Apply] = new[] { SrcSwitch, DestSwitch, ModeSwitch, NoDeleteSwitch, ConfigSwitch },
-            [CliCommand.Rollback] = new[] { SrcSwitch, DestSwitch, ModeSwitch, BackupSwitch, ConfigSwitch },
+            [CliCommand.Apply] = new[] { SrcSwitch, DestSwitch, ModeSwitch, NoDeleteSwitch, ConfigSwitch, BackupGroupSwitch },
+            [CliCommand.Rollback] = new[] { SrcSwitch, DestSwitch, ModeSwitch, BackupSwitch, ConfigSwitch, BackupGroupSwitch },
         };
 
         public const string Usage = """
             用法：
               FolderSyncCli plan     --src <來源> --dest <目標> [--no-delete]
-              FolderSyncCli apply    --src <來源> --dest <目標> [--mode folder|site] [--no-delete]
-              FolderSyncCli rollback --src <來源> --dest <目標> [--mode folder|site] [--backup latest|<備份名稱>]
+              FolderSyncCli apply    --src <來源> --dest <目標> [--mode folder|site] [--no-delete] [--backup-group <名稱>]
+              FolderSyncCli rollback --src <來源> --dest <目標> [--mode folder|site] [--backup latest|<備份名稱>] [--backup-group <名稱>]
             共用：--config <appsettings.json 路徑>，未指定時讀執行檔旁的 appsettings.json
+            --backup-group 指定備份分組名稱；來源資料夾名稱每次不同（例如組建編號）時使用，apply 與 rollback 要給同一個名稱
             plan 只列差異不動檔案；apply 預設會刪除目標多出的檔案，--no-delete 可關閉
             結束代碼：0 成功（含沒有差異）、1 執行失敗、2 參數錯誤
             FolderSyncCli --version 只輸出版號
@@ -65,7 +67,8 @@
                 ParseMode(values.GetValueOrDefault(ModeSwitch, "folder")),
                 values.ContainsKey(NoDeleteSwitch),
                 values.GetValueOrDefault(BackupSwitch, LatestBackup),
-                ParseConfig(values.GetValueOrDefault(ConfigSwitch)));
+                ParseConfig(values.GetValueOrDefault(ConfigSwitch)),
+                ParseBackupGroup(values.GetValueOrDefault(BackupGroupSwitch)));
         }
 
         private static CliCommand ParseCommand(string arg)
@@ -133,6 +136,22 @@
                 return path;
 
             throw new CliArgumentException($"找不到設定檔：{path}");
+        }
+
+        // 名稱規則由領域物件把關；在這裡轉成參數錯誤，對應結束代碼 2。
+        private static BackupGroup? ParseBackupGroup(string? value)
+        {
+            if (value == null)
+                return null;
+
+            try
+            {
+                return new BackupGroup(value);
+            }
+            catch (DomainException ex)
+            {
+                throw new CliArgumentException($"{BackupGroupSwitch}：{ex.Message}");
+            }
         }
     }
 }

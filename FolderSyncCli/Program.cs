@@ -35,7 +35,7 @@ namespace FolderSyncCli
                 return ExitCode.ArgumentError;
             }
 
-            using var provider = new ServiceCollection().AddFolderSyncCli(options.ConfigPath).BuildServiceProvider();
+            using var provider = new ServiceCollection().AddFolderSyncCli(options.ConfigPath, options.BackupGroup).BuildServiceProvider();
             CliRunner runner;
             try
             {

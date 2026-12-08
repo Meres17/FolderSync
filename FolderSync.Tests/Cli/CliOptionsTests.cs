@@ -48,6 +48,34 @@ namespace FolderSync.Tests.Cli
             Assert.Equal("20261201_101537", result.Backup);
         }
 
+        [Theory]
+        [InlineData("apply")]
+        [InlineData("rollback")]
+        public void Parse_指定備份分組_保留分組名稱(string command)
+        {
+            // arrange
+            var args = new[] { command, "--src", Src, "--dest", Dst, "--backup-group", "cpcimo" };
+
+            // act
+            var result = CliOptions.Parse(args);
+
+            // assert
+            Assert.Equal(new BackupGroup("cpcimo"), result.BackupGroup);
+        }
+
+        [Fact]
+        public void Parse_未指定備份分組_分組為null()
+        {
+            // arrange
+            var args = new[] { "apply", "--src", Src, "--dest", Dst };
+
+            // act
+            var result = CliOptions.Parse(args);
+
+            // assert
+            Assert.Null(result.BackupGroup);
+        }
+
         [Fact]
         public void Parse_路徑結尾斜線與相對路徑_轉成完整路徑並去掉結尾斜線()
         {
@@ -73,6 +101,10 @@ namespace FolderSync.Tests.Cli
         [InlineData(new[] { "plan", "--src", "--dest", Dst }, "參數缺少值：--src")]
         [InlineData(new[] { "plan", "--src", Src, "--dest" }, "參數缺少值：--dest")]
         [InlineData(new[] { "apply", "--src", Src, "--dest", Dst, "--mode", "web" }, "--mode 只接受 folder 或 site：web")]
+        [InlineData(new[] { "plan", "--src", Src, "--dest", Dst, "--backup-group", "x" }, "此指令不支援參數：--backup-group")]
+        [InlineData(new[] { "apply", "--src", Src, "--dest", Dst, "--backup-group" }, "參數缺少值：--backup-group")]
+        [InlineData(new[] { "apply", "--src", Src, "--dest", Dst, "--backup-group", "a/b" }, "--backup-group：備份分組名稱「a/b」有無效符號「/」")]
+        [InlineData(new[] { "apply", "--src", Src, "--dest", Dst, "--backup-group", " " }, "--backup-group：備份分組名稱不可空白")]
         public void Parse_參數不合法_拋出CliArgumentException並說明原因(string[] args, string expected)
         {
             // act

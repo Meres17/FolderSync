@@ -9,10 +9,13 @@ namespace FolderSync.Infrastructure.Repositories
         private readonly AppSettingsProvider _settings;
         private readonly TimeProvider _clock;
         private readonly string _backupRoot;
+        private readonly BackupGroup? _group;
 
         /// <param name="backupRoot">備份根目錄，預設為 AppPaths.BackupRoot（執行檔旁的 Backup）。</param>
-        public FileSystemBackupRepository(IFolderScanner scanner, AppSettingsProvider settings, TimeProvider clock, string? backupRoot = null)
+        /// <param name="group">備份分組；未注入時依來源與目標的資料夾名稱分組。</param>
+        public FileSystemBackupRepository(IFolderScanner scanner, AppSettingsProvider settings, TimeProvider clock, string? backupRoot = null, BackupGroup? group = null)
         {
+            _group = group;
             _scanner = scanner ?? throw new ArgumentNullException(nameof(scanner));
             _settings = settings ?? throw new ArgumentNullException(nameof(settings));
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
@@ -83,11 +86,17 @@ namespace FolderSync.Infrastructure.Repositories
 
         private string GetBackupRoot(string sourceDir, string destDir)
         {
-            var sourceName = Path.GetFileName(sourceDir);
-            var destName = Path.GetFileName(destDir);
-            var result = Path.Combine(_backupRoot, $"{sourceName}_{destName}");
+            var result = Path.Combine(_backupRoot, GetGroupName(sourceDir, destDir));
             Directory.CreateDirectory(result);
             return result;
+        }
+
+        private string GetGroupName(string sourceDir, string destDir)
+        {
+            if (_group != null)
+                return _group.名稱;
+
+            return $"{Path.GetFileName(sourceDir)}_{Path.GetFileName(destDir)}";
         }
     }
 }

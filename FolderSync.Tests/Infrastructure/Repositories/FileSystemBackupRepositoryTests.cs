@@ -81,6 +81,50 @@ namespace FolderSync.Tests.Infrastructure.Repositories
         }
 
         [Fact]
+        public void CreateBackupDirectory_指定備份分組_位於分組名稱的資料夾下()
+        {
+            // arrange
+            var sut = NewRepository(group: new BackupGroup("cpcimo"));
+
+            // act
+            var result = sut.CreateBackupDirectory(_source, _dest);
+
+            // assert
+            Assert.Equal(Path.Combine(_root, "Backup", "cpcimo"), Path.GetDirectoryName(result));
+        }
+
+        [Fact]
+        public void ListBackups_指定備份分組_來源資料夾名稱不同仍列出同一組備份()
+        {
+            // arrange：來源名稱每次不同（例如組建編號），備份仍要找得到
+            var sut = NewRepository(group: new BackupGroup("cpcimo"));
+            Directory.CreateDirectory(Path.Combine(_root, "Backup", "cpcimo", "20230101_120000"));
+
+            // act
+            var result = sut.ListBackups(Path.Combine(_root, "20261208.2"), _dest);
+
+            // assert
+            Assert.Equal(new[] { "20230101_120000" }, result.Select(x => x.備份名稱));
+        }
+
+        [Fact]
+        public void CreateBackupDirectory_指定備份分組且超過保留數_清理同組最舊備份()
+        {
+            // arrange
+            var sut = NewRepository(retention: 2, group: new BackupGroup("cpcimo"));
+            var groupRoot = Path.Combine(_root, "Backup", "cpcimo");
+            Directory.CreateDirectory(Path.Combine(groupRoot, "20230101_120000"));
+            Directory.CreateDirectory(Path.Combine(groupRoot, "20230102_120000"));
+
+            // act
+            sut.CreateBackupDirectory(Path.Combine(_root, "20261208.3"), _dest);
+
+            // assert：保留最新 retention-1 = 1 個（加上即將建立的新備份共 2）
+            var result = sut.ListBackups(_source, _dest).Select(x => x.備份名稱);
+            Assert.Equal(new[] { "20230102_120000" }, result);
+        }
+
+        [Fact]
         public void CreateBackupDirectory_超過保留數_清理最舊備份()
         {
             // Arrange
@@ -99,11 +143,11 @@ namespace FolderSync.Tests.Infrastructure.Repositories
             Assert.Equal(new[] { "20230104_120000", "20230105_120000" }, remaining);
         }
 
-        private FileSystemBackupRepository NewRepository(int retention = 10)
+        private FileSystemBackupRepository NewRepository(int retention = 10, BackupGroup? group = null)
         {
             var repo = Substitute.For<IAppSettingsRepository>();
             repo.Load().Returns(new AppSettings { RetentionCount = retention });
-            return new FileSystemBackupRepository(new FolderScanner(), new AppSettingsProvider(repo), TimeProvider.System, Path.Combine(_root, "Backup"));
+            return new FileSystemBackupRepository(new FolderScanner(), new AppSettingsProvider(repo), TimeProvider.System, Path.Combine(_root, "Backup"), group);
         }
 
         public void Dispose()

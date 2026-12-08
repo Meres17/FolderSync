@@ -10,8 +10,8 @@
 
 ```text
 FolderSyncCli plan     --src <來源> --dest <目標> [--no-delete] [--config <路徑>]
-FolderSyncCli apply    --src <來源> --dest <目標> [--mode folder|site] [--no-delete] [--config <路徑>]
-FolderSyncCli rollback --src <來源> --dest <目標> [--mode folder|site] [--backup latest|<備份名稱>] [--config <路徑>]
+FolderSyncCli apply    --src <來源> --dest <目標> [--mode folder|site] [--no-delete] [--backup-group <名稱>] [--config <路徑>]
+FolderSyncCli rollback --src <來源> --dest <目標> [--mode folder|site] [--backup latest|<備份名稱>] [--backup-group <名稱>] [--config <路徑>]
 FolderSyncCli --help
 FolderSyncCli --version
 ```
@@ -33,6 +33,7 @@ FolderSyncCli --version
 | `--mode` | `apply`、`rollback` | `folder`（預設）：直接操作檔案。`site`：先在目標放 `App_offline.htm` 讓 IIS 站台離線、等 `SiteDelay` 毫秒後再操作，結束（含失敗）一律移除。 |
 | `--no-delete` | `plan`、`apply` | 不刪除「目標有、來源沒有」的檔案。**未加時預設會刪除。** |
 | `--backup` | `rollback` | `latest`（預設）＝名稱最新的一份；或指定備份資料夾名稱，例如 `20261201_103952`。 |
+| `--backup-group` | `apply`、`rollback` | 備份分組名稱（例 `web-test`），不可含 `\ / : * ? " < >` 與直線符號、不可以句點結尾。未指定時依來源與目標的資料夾名稱分組。**來源資料夾名稱每次不同（例如組建編號）時務必指定**，`apply` 與 `rollback` 要給同一個名稱。 |
 | `--config` | 全部 | 指定設定檔；未指定時讀 exe 旁的 `appsettings.json`。指定的檔案不存在會以參數錯誤結束。 |
 
 指令與參數名稱不分大小寫；同一參數不可重複；指令不支援的參數會以參數錯誤結束（例如 `plan --mode`）。
@@ -81,7 +82,8 @@ CI 只要判斷 exit code 是否為 0 即可。
   `<exe 所在資料夾>\Backup\<來源資料夾名稱>_<目標資料夾名稱>\<yyyyMMdd_HHmmss>\`
 - 套用中途失敗時會自動用剛建立的備份還原，並以 exit code `1` 結束。
 - `rollback` 會還原被覆蓋、被刪除的檔案，並移除該次新增的檔案。
-- 備份依「來源與目標的**最後一層資料夾名稱**」分組：不同路徑但名稱相同的組合（例如兩個站台都叫 `wwwroot`）會共用同一組備份與保留份數，請避免。
+- 指定 `--backup-group <名稱>` 時改放在 `<exe 所在資料夾>\Backup\<名稱>\<yyyyMMdd_HHmmss>\`：同一個名稱的備份集中在一組、共用保留份數，`rollback` 也從這一組找，與來源資料夾叫什麼無關（`rollback` 仍須給 `--src`，但只檢查有填）。
+- 未指定 `--backup-group` 時，備份依「來源與目標的**最後一層資料夾名稱**」分組：不同路徑但名稱相同的組合（例如兩個站台都叫 `wwwroot`）會共用同一組備份與保留份數，請避免。
 - 操作紀錄寫在 `<exe 所在資料夾>\logs\foldersync.log`（`apply`、`rollback` 才會寫）。
 
 ## 輸出格式
@@ -141,6 +143,22 @@ Azure DevOps pipeline 步驟（在目標主機的 agent 上執行）：
       & "D:\tools\FolderSync\FolderSyncCli.exe" apply --src "$(Build.ArtifactStagingDirectory)\web" --dest "D:\sites\web" --mode site
       exit $LASTEXITCODE
 ```
+
+Azure DevOps 發行管線（傳統式 Releases）：建置管線已把產物放到共用資料夾、資料夾名稱是組建編號時，在階段裡加一個「PowerShell」工作（類型選「內嵌」），貼上下列腳本並改最上面四行。原本「放 App_offline.htm → 複製檔案 → 還原 web.config → 刪 App_offline.htm」的工作都可以拿掉：離線由 `--mode site` 處理，`web.config` 預設在忽略清單內不會被覆蓋。
+
+```powershell
+$cli   = "D:\tools\FolderSyncCli\FolderSyncCli.exe"          # agent 主機上的 CLI 位置
+$src   = "\\<主機>\<共用>\BuildVersion\$(Build.BuildNumber)"  # 建置產物，資料夾名稱為組建編號
+$dest  = "\\<主機>\<共用>\Site"                             # 站台資料夾
+$group = "<站台代號>"                                        # 備份分組，每個站台取一個固定名稱
+
+& $cli apply --src $src --dest $dest --mode site --no-delete --backup-group $group
+exit $LASTEXITCODE
+```
+
+- `--no-delete` 是為了維持「只覆蓋、不刪除站台多出的檔案」；要讓站台與產物完全一致就拿掉。
+- 還原：另建一條手動觸發的發行管線，腳本最後兩行改成 `& $cli rollback --src $src --dest $dest --mode site --backup-group $group`。
+- agent 的執行帳號要能讀寫 `$src`、`$dest`；備份與 log 寫在 agent 主機的 CLI 資料夾旁。
 
 ## 注意事項
 

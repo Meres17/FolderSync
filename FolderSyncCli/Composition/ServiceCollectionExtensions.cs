@@ -8,8 +8,14 @@ namespace FolderSyncCli.Composition
     /// </summary>
     internal static class ServiceCollectionExtensions
     {
-        public static IServiceCollection AddFolderSyncCli(this IServiceCollection services, string? configPath)
+        /// <param name="backupGroup">--backup-group 指定的備份分組；null 時依來源與目標的資料夾名稱分組。</param>
+        public static IServiceCollection AddFolderSyncCli(this IServiceCollection services, string? configPath, BackupGroup? backupGroup = null)
         {
+            if (backupGroup != null)
+            {
+                services.AddSingleton(backupGroup);
+            }
+
             return services
                 .AddFolderSyncCore(configPath)
                 .AddPresentation();
