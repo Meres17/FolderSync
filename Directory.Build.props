@@ -1,10 +1,11 @@
 ﻿<Project>
 	<!--
 		出版版號，所有專案共用；GUI 標題列與 CLI 的 version、help 參數會顯示。
-		格式：年.月.日.同日第幾包（例：2026.12.2.2 ＝ 2026-12-02 第 2 包）。
-		每次出版前更新。
+		格式：年.月.日.時分（例：2026.12.8.1430 ＝ 2026-12-08 14:30 建置；09:05 為 905）。
+		建置時自動以當下時間產生，不需手動更新。
 	-->
 	<PropertyGroup>
-		<Version>2026.12.3.2</Version>
+		<BuildTimeOfDay>$([MSBuild]::Add($([MSBuild]::Multiply($([System.DateTime]::Now.Hour), 100)), $([System.DateTime]::Now.Minute)))</BuildTimeOfDay>
+		<Version>$([System.DateTime]::Now.ToString('yyyy.M.d')).$(BuildTimeOfDay)</Version>
 	</PropertyGroup>
 </Project>
